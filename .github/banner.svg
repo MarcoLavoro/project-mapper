@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img">
-<title>project-mapper: La mappa del progetto, così Claude non riparte da zero.</title>
+<title>project-mapper: A map of the project, so Claude doesn’t start from scratch.</title>
 <rect width="1280" height="340" rx="18" fill="#14171f"/>
 <rect x="800" y="40" width="432" height="260" rx="14" fill="#1c212c" stroke="#323a4a" stroke-width="2" />
-<text x="64" y="92" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#5fc99a" text-anchor="start">Skill per Claude Code</text>
+<text x="64" y="92" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#5fc99a" text-anchor="start">A skill for Claude Code</text>
 <text x="62" y="168" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="60" font-weight="700" fill="#f2f0ea" text-anchor="start">project-mapper</text>
-<text x="64" y="222" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="400" fill="#a3abba" text-anchor="start">La mappa del progetto,</text>
-<text x="64" y="258" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="400" fill="#a3abba" text-anchor="start">così Claude non riparte da zero.</text>
+<text x="64" y="222" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="400" fill="#a3abba" text-anchor="start">A map of the project, so Claude</text>
+<text x="64" y="258" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="400" fill="#a3abba" text-anchor="start">doesn’t start from scratch.</text>
 <rect x="834" y="64" width="150" height="36" rx="6" fill="#5fc99a" stroke="none" stroke-width="2" />
 <text x="909" y="88" font-family="Consolas, 'SF Mono', Menlo, 'DejaVu Sans Mono', monospace" font-size="18" font-weight="700" fill="#14171f" text-anchor="middle">INDEX.md</text>
 <path d="M856 100 V132 h30" fill="none" stroke="#323a4a" stroke-width="2" />

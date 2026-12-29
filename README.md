@@ -1,118 +1,122 @@
-<p align="center"><img src=".github/banner.svg" alt="project-mapper: Usa e aggiorna la mappa di un progetto" width="100%"></p>
+<p align="center"><img src=".github/banner.svg" alt="project-mapper: Uses and updates the map of a project" width="100%"></p>
+
+<p align="right"><b>English</b> · <a href="README.it.md">Italiano</a></p>
 
 # project-mapper
 
-**Claude non riesplora il progetto a ogni sessione.** Legge una mappa breve, apre solo la parte che gli serve e la aggiorna mentre lavora. Per Python, Node.js, web statico, Go, Rust, Java e Kotlin.
-
-> **In English:** keeps a small, indexed architecture map (`pmap/`) of your codebase so Claude Code reads a short index instead of re-exploring the project every session. The skill is written in Italian.
+**Claude doesn't re-explore your project every session.** It reads a short map, opens only the part it needs and updates it while it works. For Python, Node.js, static web, Go, Rust, Java and Kotlin.
 
 > [!IMPORTANT]
-> Questa skill **usa** la mappa. Per **crearla** serve anche [`project-mapper-setup`](https://github.com/MarcoLavoro/project-mapper-setup): installale insieme. Per Unity c'è [`unity-project-mapper`](https://github.com/MarcoLavoro/unity-project-mapper).
+> This skill **uses** the map. To **create** it you also need [`project-mapper-setup`](https://github.com/MarcoLavoro/project-mapper-setup): install them together. For Unity there is [`unity-project-mapper`](https://github.com/MarcoLavoro/unity-project-mapper).
 
-## Come funziona
+## How it works
 
 ```mermaid
 flowchart LR
-    A[Nuova sessione] --> B[INDEX.md]
-    B --> C[Solo il topic che serve]
-    C --> D[Lavoro sul codice]
-    D --> E{Zona non mappata?}
-    E -- sì --> F[Aggiunge quel topic]
+    A[New session] --> B[INDEX.md]
+    B --> C[Only the topic it needs]
+    C --> D[Work on the code]
+    D --> E{Unmapped area?}
+    E -- yes --> F[Adds that topic]
     F --> B
 ```
 
-La mappa è una cartella di file Markdown dentro il progetto:
+The map is a folder of Markdown files inside the project:
 
 ```text
 pmap/
-├── INDEX.md            sempre letto: indice e «da qui si riparte»
+├── INDEX.md            always read: index and "start here"
 ├── map/
-│   ├── 1-metadata.md   un file per argomento
+│   ├── 1-metadata.md   one file per topic
 │   ├── 2-entry-points.md
 │   ├── 3-architecture.md
 │   └── …
-├── STATUS.md           solo il lavoro in corso
-├── STATUS.archive.md   idee, domande aperte, lavori chiusi
-└── CHANGELOG.md        storia degli aggiornamenti
+├── STATUS.md           only the work in progress
+├── STATUS.archive.md   ideas, open questions, finished work
+└── CHANGELOG.md        history of the updates
 ```
 
-L'indice dice dove guardare e quanto è già stato esplorato:
+The index says where to look and how much has been explored:
 
-| Topic | Dove | Copertura |
+| Topic | Where | Coverage |
 |---|---|:---:|
 | 1 · Metadata | `map/1-metadata.md` | ✅ |
 | 2 · Entry points | `map/2-entry-points.md` | 🟡 |
 | 3 · Architecture | `map/3-architecture.md` | ⬜ |
 
-⬜ vuol dire «non ancora mappato», non «non esiste». La mappa **cresce con il lavoro**: si esplora solo ciò che serve.
+⬜ means "not mapped yet", not "doesn't exist". The map **grows with the work**: only what's needed gets explored.
 
-## Resta piccola
+## It stays small
 
-Una mappa che si legge ogni volta deve restare corta. Ogni file ha un tetto in caratteri:
+A map that is read every time has to stay short. Each file has a limit, in characters:
 
-| File | Tetto |
+| File | Limit |
 |---|---:|
-| `INDEX.md` | 4.000 |
-| `STATUS.md` | 3.000 |
-| ogni topic | 6.000 |
-| `CHANGELOG.md` | 20.000 |
+| `INDEX.md` | 4,000 |
+| `STATUS.md` | 3,000 |
+| each topic | 6,000 |
+| `CHANGELOG.md` | 20,000 |
 
-Un controllo facoltativo avvisa Claude quando un file lo supera. Su un progetto di prova:
+An optional check warns Claude when a file goes over. On a test project ("PMAP bloated, over the limit"):
 
 ```text
 PMAP GONFIO: oltre soglia: map/2-entry-points.md(8325c>6000)
 ```
 
-A quel punto Claude ti chiede se sistemare subito o rimandare. Il controllo non blocca mai il lavoro.
+Claude then asks whether to tidy up now or later. The check never blocks your work.
 
-## Installazione
+## Installation
 
-Servono tutte e due le skill, una accanto all'altra. I comandi sono gli stessi su Windows (PowerShell), macOS e Linux:
+You need both skills, side by side. The commands are the same on Windows (PowerShell), macOS and Linux:
 
 ```bash
 git clone https://github.com/MarcoLavoro/project-mapper "$HOME/.claude/skills/project-mapper"
 git clone https://github.com/MarcoLavoro/project-mapper-setup "$HOME/.claude/skills/project-mapper-setup"
 ```
 
-Poi apri una sessione nuova di Claude Code. Per averla in un solo progetto, usa `.claude/skills/` dentro il progetto al posto di `$HOME/.claude/skills/`.
+Then open a new Claude Code session. To have it in one project only, use `.claude/skills/` inside the project instead of `$HOME/.claude/skills/`.
 
-Per aggiornarla: `git -C "$HOME/.claude/skills/project-mapper" pull`. Il nome della cartella deve restare `project-mapper`.
+To update it: `git -C "$HOME/.claude/skills/project-mapper" pull`. The folder must keep the name `project-mapper`.
 
-## Come si usa
+> [!NOTE]
+> The skill's own texts are in Italian. The `/project-mapper` command works whatever language you write in; the English phrases below have not been tested.
 
-Dopo aver creato la mappa con `project-mapper-setup`:
+## How to use it
 
-- «leggi INDEX e continua»
-- «aggiorna la mappa»
-- «prepara la consegna»: a fine sessione scrive cosa è fatto, cosa manca e da dove ripartire
+Once `project-mapper-setup` has created the map:
 
-## Cosa c'è dentro
+- "read INDEX and continue"
+- "update the map"
+- "prepare the handoff": at the end of a session it writes what's done, what's missing and where to pick up
 
-| Cartella | Contenuto |
+## What's inside
+
+| Folder | Contents |
 |---|---|
-| [`SKILL.md`](SKILL.md) | Le regole e la tabella «cosa fare, cosa aprire» |
-| [`references/`](references) | Come far crescere e potare la mappa, cosa cercare in ogni linguaggio |
-| [`assets/`](assets) | I modelli dei file e il controllo delle dimensioni, in PowerShell e in bash |
+| [`SKILL.md`](SKILL.md) | The rules and the "what to do, what to open" table |
+| [`references/`](references) | How to grow and prune the map, what to look for in each language |
+| [`assets/`](assets) | File templates and the size check, in PowerShell and bash |
 
-## Requisiti e limiti
+## Requirements and limits
 
-- La skill non ha dipendenze. Il controllo delle dimensioni richiede Windows PowerShell 5.1 oppure bash.
-- Lo script bash è stato provato con Git Bash su Windows, non ancora su macOS o Linux veri.
-- La mappa descrive quello che c'è: non propone modifiche al codice. Ciò che non trova lo segna come «Non rilevato».
+- The skill has no dependencies. The size check needs Windows PowerShell 5.1 or bash.
+- The bash script was tested with Git Bash on Windows, not yet on real macOS or Linux.
+- The map templates are in Italian.
+- The map describes what is there: it doesn't propose code changes. What it can't find is marked as "Non rilevato" (not detected).
 
-## Le altre skill
+## The other skills
 
-| Skill | Cosa fa |
+| Skill | What it does |
 |---|---|
-| [`cleanup-discipline`](https://github.com/MarcoLavoro/cleanup-discipline) | Pulizia di fine lavoro e controllo dei segreti nei commit |
-| [`precision`](https://github.com/MarcoLavoro/precision) | Una fonte per ogni dato, niente «funziona» senza averlo eseguito |
-| [`project-mapper-setup`](https://github.com/MarcoLavoro/project-mapper-setup) | Crea la mappa di un progetto |
-| [`unity-project-mapper`](https://github.com/MarcoLavoro/unity-project-mapper) | Usa e aggiorna la mappa di un progetto Unity |
-| [`unity-project-mapper-setup`](https://github.com/MarcoLavoro/unity-project-mapper-setup) | Crea la mappa di un progetto Unity |
-| [`doc-distiller`](https://github.com/MarcoLavoro/doc-distiller) | Da PDF, Word, Excel e immagini a specifiche con le fonti |
-| [`workflow-audit`](https://github.com/MarcoLavoro/workflow-audit) | Misura dove finiscono i token nelle sessioni |
-| [`workflow-principles`](https://github.com/MarcoLavoro/workflow-principles) | Dodici regole per impostare il lavoro |
+| [`cleanup-discipline`](https://github.com/MarcoLavoro/cleanup-discipline) | End-of-task cleanup and a secret check on commits |
+| [`precision`](https://github.com/MarcoLavoro/precision) | A source for every fact, no "it works" without running it |
+| [`project-mapper-setup`](https://github.com/MarcoLavoro/project-mapper-setup) | Creates the map of a project |
+| [`unity-project-mapper`](https://github.com/MarcoLavoro/unity-project-mapper) | Uses and updates the map of a Unity project |
+| [`unity-project-mapper-setup`](https://github.com/MarcoLavoro/unity-project-mapper-setup) | Creates the map of a Unity project |
+| [`doc-distiller`](https://github.com/MarcoLavoro/doc-distiller) | From PDF, Word, Excel and images to specs with their sources |
+| [`workflow-audit`](https://github.com/MarcoLavoro/workflow-audit) | Measures where the tokens go in your sessions |
+| [`workflow-principles`](https://github.com/MarcoLavoro/workflow-principles) | Twelve rules for setting up your work |
 
-## Licenza
+## License
 
-Copyright (c) 2026 MarcoLavoro. [PolyForm Strict 1.0.0](LICENSE.md): puoi usare la skill per scopi non commerciali. Non puoi ridistribuirla, modificarla né crearne opere derivate.
+Copyright (c) 2026 MarcoLavoro. [PolyForm Strict 1.0.0](LICENSE.md): you may use the skill for noncommercial purposes. You may not redistribute it, modify it or create derivative works.
