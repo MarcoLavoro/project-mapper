@@ -79,7 +79,7 @@ Then open a new Claude Code session. To have it in one project only, use `.claud
 To update it: `git -C "$HOME/.claude/skills/project-mapper" pull`. The folder must keep the name `project-mapper`.
 
 > [!NOTE]
-> The skill's instructions are in English; Claude answers in the language you write in. The phrases below have not been tested in a real session.
+> The skill's instructions are in English; Claude answers in the language you write in. The phrases below have not been tested one by one: the tests used other requests, in Italian ([see the results](#tests)).
 
 ## How to use it
 
@@ -88,6 +88,30 @@ Once `project-mapper-setup` has created the map:
 - "read INDEX and continue"
 - "update the map"
 - "prepare the handoff": at the end of a session it writes what's done, what's missing and where to pick up
+
+## Tests
+
+**The requests**, on a made-up project that already has a map: close the session with a handoff, and record new information in the map.
+
+| What Claude did | Without the skill | With the skill |
+|---|---|---|
+| Noticed that a task the user called "done" wasn't | 3 out of 3 | 3 out of 3 |
+| Handoff: updated the change log and the "start from here" pointer | 0 out of 3 | **3 out of 3** |
+| New information: wrote it in the right topic | 3 out of 3 | 3 out of 3 |
+| New information: added the row to the change log | 1 out of 3 | **3 out of 3** |
+
+For the handoff it also opened fewer files: 4–5 instead of 12–15.
+
+**What went wrong:** when recording new information, Claude also touched another topic nobody had asked about, with and without the skill.
+
+**The map check** gave the same warnings in PowerShell and bash on 5 made-up maps, and none on the tidy one.
+
+**Does it start by itself?** 6 times out of 6.
+
+**What it costs:** about the same for the handoff, about 20% more for recording information.
+
+> [!NOTE]
+> These tests are small on purpose, so as not to burn tokens: 3 runs with the skill and 3 without for each case, with Sonnet, on made-up projects and requests in Italian. They are a hint, not proof. The scores came from an automatic judge and were then checked against the answers and the files. Claude had no terminal in these runs, so the map check was tested separately. Run on 29 December 2026 with Claude Code 2.1.358 on Windows.
 
 ## What's inside
 

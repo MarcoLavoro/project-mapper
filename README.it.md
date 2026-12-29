@@ -86,6 +86,30 @@ Dopo aver creato la mappa con `project-mapper-setup`:
 - «aggiorna la mappa»
 - «prepara la consegna»: a fine sessione scrive cosa è fatto, cosa manca e da dove ripartire
 
+## Prove
+
+**Le richieste**, su un progetto inventato che ha già la mappa: chiudere la sessione con un passaggio di consegne, e segnare nella mappa un'informazione nuova.
+
+| Cosa ha fatto Claude | Senza skill | Con la skill |
+|---|---|---|
+| Si è accorto che un lavoro dato per «fatto» non lo era | 3 su 3 | 3 su 3 |
+| Consegne: ha aggiornato il registro delle modifiche e il punto da cui ripartire | 0 su 3 | **3 su 3** |
+| Informazione nuova: l'ha scritta nell'argomento giusto | 3 su 3 | 3 su 3 |
+| Informazione nuova: ha aggiunto la riga al registro delle modifiche | 1 su 3 | **3 su 3** |
+
+Per le consegne ha anche aperto meno file: 4-5 invece di 12-15.
+
+**Cosa non è andato:** segnando l'informazione nuova, Claude ha ritoccato anche un altro argomento che nessuno aveva nominato, con e senza skill.
+
+**Il controllo della mappa** ha dato gli stessi avvisi in PowerShell e in bash su 5 mappe inventate, e nessuno su quella in ordine.
+
+**Parte da sola?** 6 volte su 6.
+
+**Quanto consuma:** circa uguale per le consegne, circa il 20% in più per segnare un'informazione.
+
+> [!NOTE]
+> Le prove sono piccole apposta, per non sprecare token: 3 con la skill e 3 senza per ogni caso, con Sonnet, su progetti e richieste inventati in italiano. Sono un indizio, non una dimostrazione. I voti li ha dati un giudice automatico, poi sono stati ricontrollati sulle risposte e sui file. In queste prove Claude non aveva il terminale, quindi il controllo della mappa è stato provato a parte. Fatte il 29 dicembre 2026 con Claude Code 2.1.358 su Windows.
+
 ## Cosa c'è dentro
 
 | Cartella | Contenuto |
