@@ -60,7 +60,7 @@ Una mappa che si legge ogni volta deve restare corta. Ogni file ha un tetto in c
 Un controllo facoltativo avvisa Claude quando un file lo supera. Su un progetto di prova:
 
 ```text
-PMAP GONFIO: oltre soglia: map/2-entry-points.md(8325c>6000)
+PMAP BLOATED: over the limit: map/2-entry-points.md(8325c>6000)
 ```
 
 A quel punto Claude ti chiede se sistemare subito o rimandare. Il controllo non blocca mai il lavoro.
@@ -98,7 +98,8 @@ Dopo aver creato la mappa con `project-mapper-setup`:
 
 - La skill non ha dipendenze. Il controllo delle dimensioni richiede Windows PowerShell 5.1 oppure bash.
 - Lo script bash è stato provato con Git Bash su Windows, non ancora su macOS o Linux veri.
-- La mappa descrive quello che c'è: non propone modifiche al codice. Ciò che non trova lo segna come «Non rilevato».
+- La mappa descrive quello che c'è: non propone modifiche al codice. Ciò che non trova lo segna come non trovato, senza inventare.
+- I modelli della mappa e gli avvisi sono in inglese; le mappe già scritte in italiano continuano a funzionare.
 
 ## Le altre skill
 

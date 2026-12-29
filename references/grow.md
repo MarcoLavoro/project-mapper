@@ -1,72 +1,72 @@
-# Grow e Update — far crescere la mappa un topic alla volta
+# Grow and Update — growing the map one topic at a time
 
-Si apre quando il task tocca un topic ⬜/🟡, all'avviso `PMAP COPERTURA`, a fine task con auto-update, o quando l'architettura è cambiata. Valgono le Regole di SKILL.md.
+Opened when the task touches a ⬜/🟡 topic, on a `PMAP COVERAGE` warning, at the end of a task with auto-update, or when the architecture changed. The Rules in SKILL.md apply.
 
-## Perché esiste l'avviso `PMAP COPERTURA`
+## Why the `PMAP COVERAGE` warning exists
 
-Misurato su 14 progetti: in Progressive la mappa cresceva quasi solo in lessons e quick-lookup (in un progetto l'86% dei caratteri aggiunti in tre settimane), mentre architettura ed entry point restavano 🟡 dal giorno del seed. A fine task si annotava «cosa ho imparato» come lesson e il topic strutturale non veniva toccato. L'hook ora lo ricorda quando scrivi STATUS, CHANGELOG, lessons o quick-lookup: è il momento in cui il codice è ancora in contesto.
+Measured on 14 projects: in Progressive mode the map grew almost only in lessons and quick-lookup (in one project 86% of the characters added in three weeks), while architecture and entry points stayed 🟡 from the day of the seed. At the end of a task "what I learned" was noted down as a lesson and the structural topic was never touched. The hook now brings it up when you write STATUS, CHANGELOG, lessons or quick-lookup: that is when the code is still in context.
 
-## Quando si fa Grow
+## When to Grow
 
-| Momento | Cosa fai |
+| Moment | What you do |
 |---|---|
-| Durante il task, ti serve un topic ⬜/🟡 | Esplora **adesso** quel topic (passi sotto): ti serve per lavorare |
-| Fine task, o `PMAP COPERTURA` | Per ogni topic elencato chiediti: «in questo task ho letto o modificato codice suo?» **Sì** → scrivi ciò che hai già in contesto. **No** → ignora |
+| During the task you need a ⬜/🟡 topic | Explore that topic **now** (steps below): you need it to work |
+| End of task, or `PMAP COVERAGE` | For each topic listed ask yourself: "in this task, did I read or change code belonging to it?" **Yes** → write what you already have in context. **No** → ignore |
 
-A fine task non si esplora apposta: si riversa quello che è già stato letto. Costa poche righe di scrittura, non una nuova lettura del codice.
+At the end of a task you do not explore on purpose: you pour in what has already been read. It costs a few lines of writing, not another pass over the code.
 
-In handoff (contesto in esaurimento, consegna di fine sessione) non si fa Grow e non si scrive nei topic, nemmeno su `PMAP COPERTURA`: i topic toccati si annotano in `STATUS.archive.md` §Grow e li riversa la sessione dopo.
+During a handoff (context running out, end-of-session delivery) no Grow and no writing into the topics, not even on `PMAP COVERAGE`: the topics touched are noted in `STATUS.archive.md` §Grow and the next session pours them in.
 
-## I passi
+## The steps
 
-1. **Solo quel topic.** Fase del protocollo da seguire (apri solo quella sezione di `discovery-protocol-generic.md`: `Grep "^## Phase N"` → `Read` con offset):
+1. **That topic only.** Protocol phase to follow (open only that section of `discovery-protocol-generic.md`: `Grep "^## Phase N"` → `Read` with offset):
 
-   | Topic | Fase | Topic | Fase |
+   | Topic | Phase | Topic | Phase |
    |---|---|---|---|
    | 1 Metadata | Phase 1 | 5 Domain models | 3.4 |
    | 2 Entry points | Phase 2 | 6 API contracts | 2.2 |
    | 3 Architecture | Phase 3 (3.1-3.3) | 7 Lessons · 8 NOT touch | Phase 5 |
-   | 4 Build/Run/Test | Phase 4 | 9 Quick-lookup | nessuna: puntatori |
+   | 4 Build/Run/Test | Phase 4 | 9 Quick-lookup | none: pointers |
 
-   Pattern del framework → la reference del linguaggio del progetto, solo la sezione del framework.
-2. **Scrivi** in `map/N-topic.md` (crealo se manca), stile voce. Oltre ~6000 c → sotto-topic.
-3. **Chiudi il file con la riga del residuo**: `Da esplorare: 3.3 auth, cache · 3.4 modelli`. È ciò che dice alla sessione dopo da dove riprendere. Fase completata → togli la riga.
-4. **INDEX**: marcatore e **data di oggi** sulla riga del topic; riga di routing per ogni file nuovo. La data si aggiorna a ogni scrittura nel topic, anche se il marcatore resta uguale.
-5. **CHANGELOG**: una riga, `data — topic — cosa è cambiato nella mappa — task`. Il dettaglio (tentativi, esiti) sta in STATUS, non qui. Decisione grossa → `pmap/decisions/NN.md` + riga col link.
-6. **STATUS** (solo task corrente) e "DA QUI" in INDEX. Aree rimaste da esplorare → `STATUS.archive.md` §Grow.
+   Framework patterns → the reference for the project's language, only the framework's section.
+2. **Write** into `map/N-topic.md` (create it if missing), in entry style. Over ~6000 chars → sub-topic.
+3. **Close the file with the leftover line**: `To explore: 3.3 auth, cache · 3.4 models`. It tells the next session where to pick up. Phase completed → remove the line.
+4. **INDEX**: marker and **today's date** on the topic's row; a routing row for every new file. The date is updated at every write into the topic, even if the marker stays the same.
+5. **CHANGELOG**: one row, `date — topic — what changed in the map — task`. The detail (attempts, outcomes) lives in STATUS, not here. Big decision → `pmap/decisions/NN.md` + a row with the link.
+6. **STATUS** (current task only) and "START HERE" in INDEX. Areas left to explore → `STATUS.archive.md` §Grow.
 
-Non esplorare aree che il task non tocca. Topic ✅ → leggilo, non ri-esplorarlo.
+Do not explore areas the task does not touch. ✅ topic → read it, do not explore it again.
 
-## I marcatori
+## The markers
 
-Questa tabella è l'unica fonte del criterio: template, protocollo di discovery e setup rimandano qui.
+This table is the single source of the criteria: templates, discovery protocol and setup all point here.
 
-| Marcatore | Significa | Condizione verificabile |
+| Marker | Means | Verifiable condition |
 |---|---|---|
-| ⬜ | Mai esplorato | Il file `map/` non esiste (niente file-segnaposto) |
-| 🟡 | Parziale | Il file esiste e ha la riga `Da esplorare:` |
-| ✅ | Fase eseguita per intero alla depth di INDEX | Nessuna riga `Da esplorare:` |
+| ⬜ | Never explored | The `map/` file does not exist (no placeholder files) |
+| 🟡 | Partial | The file exists and has the `To explore:` line (`Da esplorare:` in Italian maps) |
+| ✅ | Phase carried out in full at the depth set in INDEX | No `To explore:` line |
 
-🟡→✅ si guadagna completando la fase, non perché il file è lungo. Lessons, NOT touch e quick-lookup crescono per accumulo: restano 🟡 con la data, senza riga del residuo, e l'hook non li conta. Un 🟡 senza riga del residuo (mappe nate prima di questa regola) → aggiungila al primo Grow.
+🟡→✅ is earned by completing the phase, not because the file is long. Lessons, NOT touch and quick-lookup grow by accumulation: they stay 🟡 with the date, without the leftover line, and the hook does not count them. A 🟡 without the leftover line (maps born before this rule) → add it at the first Grow.
 
-## Cosa va dove
+## What goes where
 
-| Hai capito… | Topic |
+| You understood… | Topic |
 |---|---|
-| Da dove parte l'esecuzione, quali comandi/route/worker esistono | 2 Entry points |
-| Come sono fatti i layer, chi chiama chi, un sistema critico (auth, DB, cache, code) | 3 Architecture |
-| Come si avvia, testa, builda; tempi e rossi attesi | 4 Build/Run/Test |
-| Entità, tabelle, relazioni | 5 Domain models |
-| Forma di un payload, contratto di un endpoint | 6 API contracts |
-| Un errore già pagato, con la sua causa | 7 Lessons |
-| «X sta in `file:riga`», senza spiegazione | 9 Quick-lookup |
+| Where execution starts, which commands/routes/workers exist | 2 Entry points |
+| How the layers are built, who calls whom, a critical system (auth, DB, cache, queues) | 3 Architecture |
+| How to start, test, build; timings and expected failures | 4 Build/Run/Test |
+| Entities, tables, relations | 5 Domain models |
+| Shape of a payload, contract of an endpoint | 6 API contracts |
+| A mistake already paid for, with its cause | 7 Lessons |
+| "X is in `file:line`", with no explanation | 9 Quick-lookup |
 
-Se una voce di lessons descrive come funziona un sistema, è nel posto sbagliato: spostala nel topic 3 e lascia in lessons solo la trappola.
+If a lessons entry describes how a system works, it is in the wrong place: move it to topic 3 and leave only the trap in lessons.
 
-## Update mirato
+## Targeted update
 
-Cambiamento che un topic ✅ non riflette: nuovo endpoint o route → topic 2 · nuovo servizio o sistema critico → topic 3 · nuovo modello, schema o dipendenza → topic 5 o 1 · refactor → il topic toccato. Aggiorna **solo quel file**, più una riga in CHANGELOG e la data in INDEX. Non rigenerare la mappa. Una voce scritta a paragrafo che tocchi → riscrivila nello stile voce.
+A change that a ✅ topic does not reflect: new endpoint or route → topic 2 · new service or critical system → topic 3 · new model, schema or dependency → topic 5 or 1 · refactor → the topic touched. Update **only that file**, plus a row in CHANGELOG and the date in INDEX. Do not regenerate the map. An entry written as a paragraph that you touch → rewrite it in entry style.
 
-## Auto-update a fine task
+## Auto-update at end of task
 
-`Auto-update: a fine task` in INDEX → a lavoro completato fai Grow/Update come sopra e aggiorna STATUS + "DA QUI" **senza chiedere conferma**: la sessione dopo riparte con «leggi INDEX e continua». Con `manuale` o `on commit`: solo su richiesta, su drift rilevato o su `PMAP COPERTURA`.
+`Auto-update: at end of task` in INDEX → once the work is complete do Grow/Update as above and update STATUS + "START HERE" **without asking for confirmation**: the next session restarts with "read INDEX and continue". With `manual` or `on commit`: only on request, on detected drift or on `PMAP COVERAGE`.

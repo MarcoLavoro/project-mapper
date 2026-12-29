@@ -1,52 +1,52 @@
 # Discovery Protocol (Generic, Polyglot)
 
-Protocollo passo-passo per mappare un progetto software da zero, indipendentemente dal linguaggio. La Phase 0 detecta il tipo di progetto; le fasi successive si adattano.
+Step-by-step protocol to map a software project from scratch, whatever the language. Phase 0 detects the project type; the following phases adapt.
 
-**Indice di lettura** — non leggere il file intero: `Grep "^## Phase N"` (o `"^### N.M"`) e poi `Read` con offset sulla sola sezione.
+**Reading index** — do not read the whole file: `Grep "^## Phase N"` (or `"^### N.M"`) and then `Read` with offset on that section only.
 
-| Sezione | Contenuto | Quando |
+| Section | Content | When |
 |---|---|---|
-| Modes | Seed / Full / Grow | Sempre, prima di iniziare |
-| Phase 0 | Tipo di progetto dai file marker, multi-stack | Sempre per prima |
-| Phase 1 | Metadata: linguaggio, package manager, dipendenze, config, container | Topic 1 |
-| Phase 2 | Entry point, route/API (2.2), CLI, worker | Topic 2 e 6 |
-| Phase 3 | Struttura cartelle, pattern, sistemi critici (3.3), modelli (3.4) | Topic 3 e 5 |
+| Modes | Seed / Full / Grow | Always, before starting |
+| Phase 0 | Project type from the marker files, multi-stack | Always first |
+| Phase 1 | Metadata: language, package manager, dependencies, config, containers | Topic 1 |
+| Phase 2 | Entry points, routes/API (2.2), CLI, workers | Topics 2 and 6 |
+| Phase 3 | Folder structure, patterns, critical systems (3.3), models (3.4) | Topics 3 and 5 |
 | Phase 4 | Setup, run, test, lint, build | Topic 4 |
-| Phase 5 | Convenzioni, percorsi critici (NOT touch), lessons | Topic 7 e 8 |
-| Phase 6 | Generazione dei file di `pmap/`, filtro per depth | A fine discovery |
+| Phase 5 | Conventions, critical paths (NOT touch), lessons | Topics 7 and 8 |
+| Phase 6 | Generating the `pmap/` files, depth filter | At the end of discovery |
 
 ## Modes: Seed / Full / Grow
 
-Il protocollo si esegue in uno di tre modi (la scelta Full/Progressive è in `../project-mapper-setup/references/discovery-mode-generic.md` Step 1.c):
+The protocol runs in one of three modes (the Full/Progressive choice is in `../project-mapper-setup/references/discovery-mode-generic.md` Step 1.c):
 
-| Mode | Cosa esegue | Marcatori risultanti |
+| Mode | What it runs | Resulting markers |
 |---|---|---|
-| **Seed** (Progressive iniziale) | Solo Phase 0 + 1 + 2.1 + 3.1 (struttura cartelle). Scheletro minimo | Topic 1 ✅ · topic 2 e 3 🟡 con riga `Da esplorare:` · tutti gli altri ⬜ **senza file** |
-| **Full** | Fasi 1→6 filtrate per depth, tutte le sezioni | ✅ dove la fase è completa, 🟡 con `Da esplorare:` dove resta un residuo |
-| **Grow** | Un solo topic ⬜/🟡 che il task tocca → SOLO la Phase pertinente. Passi e criterio dei marcatori → `grow.md` | ⬜→🟡 (resta un residuo) o →✅ (fase completa) |
+| **Seed** (initial Progressive) | Only Phase 0 + 1 + 2.1 + 3.1 (folder structure). Minimal skeleton | Topic 1 ✅ · topics 2 and 3 🟡 with the `To explore:` line · all the others ⬜ **with no file** |
+| **Full** | Phases 1→6 filtered by depth, all sections | ✅ where the phase is complete, 🟡 with `To explore:` where something is left |
+| **Grow** | A single ⬜/🟡 topic the task touches → ONLY the relevant Phase. Steps and marker criteria → `grow.md` | ⬜→🟡 (something left) or →✅ (phase complete) |
 
-**Marcatori di copertura** ✅/🟡/⬜: vivono solo nel routing di `INDEX.md`, non nei file `map/`. Il criterio (quando un topic è ⬜, 🟡 o ✅) sta in `grow.md` §I marcatori e non è ripetuto qui. Ogni cambio di marcatore → copertura **con data** in `INDEX.md` + riga in `CHANGELOG.md`. Ogni scrittura segue le Regole di SKILL.md (un file per topic, `file:riga` + una riga, soglie in caratteri). Non esplorare aree che il task non tocca.
+**Coverage markers** ✅/🟡/⬜: they live only in the routing of `INDEX.md`, not in the `map/` files. The criterion (when a topic is ⬜, 🟡 or ✅) is in `grow.md` §The markers and is not repeated here. Every marker change → coverage **with date** in `INDEX.md` + row in `CHANGELOG.md`. Every write follows the Rules in SKILL.md (one file per topic, `file:line` + one line, limits in characters). Do not explore areas the task does not touch.
 
 ## Phase 0 — Project Type Detection
 
-Sempre eseguita per prima. Costo molto basso, valore altissimo.
+Always run first. Very low cost, very high value.
 
-### 0.1 Glob dei file marker
+### 0.1 Glob of the marker files
 
-Cerca file/cartelle marker per identificare il tipo di progetto. Ogni hit suggerisce stack/framework:
+Look for marker files/folders to identify the project type. Every hit suggests a stack/framework:
 
-| Marker | Conseguenza |
+| Marker | Consequence |
 |---|---|
-| `pyproject.toml` | Python moderno (PEP 621 / poetry / uv / hatch) |
-| `requirements.txt` | Python (più legacy, ma comune) |
-| `setup.py` / `setup.cfg` | Python (legacy o library tradizionale) |
-| `Pipfile` / `Pipfile.lock` | Python con pipenv |
-| `environment.yml` | Python conda (spesso data science) |
+| `pyproject.toml` | Modern Python (PEP 621 / poetry / uv / hatch) |
+| `requirements.txt` | Python (more legacy, but common) |
+| `setup.py` / `setup.cfg` | Python (legacy or traditional library) |
+| `Pipfile` / `Pipfile.lock` | Python with pipenv |
+| `environment.yml` | Python conda (often data science) |
 | `manage.py` | **Django** (Python) |
-| `app.py` / `wsgi.py` / `asgi.py` | Probabile Flask / FastAPI / Django |
-| `main.py` con `FastAPI()` | **FastAPI** (grep da fare) |
+| `app.py` / `wsgi.py` / `asgi.py` | Probably Flask / FastAPI / Django |
+| `main.py` with `FastAPI()` | **FastAPI** (needs a grep) |
 | `package.json` | **Node.js / JS / TS** |
-| `package-lock.json` / `yarn.lock` / `pnpm-lock.yaml` / `bun.lock` (o il vecchio `bun.lockb`) | Lock file → identifica package manager |
+| `package-lock.json` / `yarn.lock` / `pnpm-lock.yaml` / `bun.lock` (or the old `bun.lockb`) | Lock file → identifies the package manager |
 | `tsconfig.json` | TypeScript |
 | `next.config.js` / `next.config.ts` | **Next.js** |
 | `nuxt.config.ts` | **Nuxt** (Vue) |
@@ -62,72 +62,72 @@ Cerca file/cartelle marker per identificare il tipo di progetto. Ogni hit sugger
 | `Gemfile` | **Ruby** |
 | `composer.json` | **PHP** |
 | `mix.exs` | **Elixir** |
-| `Dockerfile` | Containerizzato |
+| `Dockerfile` | Containerized |
 | `docker-compose.yml` / `compose.yml` | Multi-container dev/prod |
 | `.github/workflows/` | GitHub Actions CI/CD |
 | `.gitlab-ci.yml` | GitLab CI |
-| `index.html` standalone in root | Sito statico / SPA |
-| `Assets/` + `ProjectSettings/` + `Packages/manifest.json` | **Unity** → fermati: mappa da creare → `unity-project-mapper-setup`, mappa esistente → `unity-project-mapper` |
+| Standalone `index.html` in the root | Static site / SPA |
+| `Assets/` + `ProjectSettings/` + `Packages/manifest.json` | **Unity** → stop: map to create → `unity-project-mapper-setup`, existing map → `unity-project-mapper` |
 | `nx.json` / `turbo.json` / `lerna.json` / `pnpm-workspace.yaml` | **Monorepo** |
-| `Cargo.toml` con `[workspace]` | Rust workspace (monorepo) |
+| `Cargo.toml` with `[workspace]` | Rust workspace (monorepo) |
 | `go.work` | Go workspace |
 
-### 0.2 Output Phase 0
+### 0.2 Phase 0 output
 
-Compila una sentenza riassuntiva, esempio:
-> *"Python + FastAPI + SQLAlchemy + Alembic + pytest + uv (PEP 621). Backend API single-project. Dockerized. CI su GitHub Actions."*
+Write one summary sentence, for example:
+> *"Python + FastAPI + SQLAlchemy + Alembic + pytest + uv (PEP 621). Single-project backend API. Dockerized. CI on GitHub Actions."*
 
-> *"Monorepo pnpm + Turborepo. apps/web (Next.js + React + TailwindCSS), apps/api (NestJS + TypeORM), packages/ui (shared component library), packages/types (shared types)."*
+> *"pnpm + Turborepo monorepo. apps/web (Next.js + React + TailwindCSS), apps/api (NestJS + TypeORM), packages/ui (shared component library), packages/types (shared types)."*
 
 ### 0.3 Multi-stack projects
 
-Progetti possono avere più stack (es. backend Python + frontend React). In quel caso:
-- Mappa il monorepo a livello di radice (cartelle, dependencies dei sub-project)
-- Per ogni sub-project significativo, esegui Phase 1-5 ridotto
-- Un sotto-topic per sub-project significativo (es. `map/3.1-backend.md`, `map/3.2-frontend.md`), ognuno con la sua riga in INDEX
+Projects can have more than one stack (e.g. Python backend + React frontend). In that case:
+- Map the monorepo at root level (folders, dependencies of the sub-projects)
+- For each significant sub-project, run a reduced Phase 1-5
+- One sub-topic per significant sub-project (e.g. `map/3.1-backend.md`, `map/3.2-frontend.md`), each with its own row in INDEX
 
-#### "Lossy monorepo" (caso comune nei full-stack template)
+#### "Lossy monorepo" (common in full-stack templates)
 
-Non tutti i monorepo usano un workspace manager formale (pnpm workspaces, Nx, Turborepo). Esiste un pattern frequente nei full-stack starter:
+Not every monorepo uses a formal workspace manager (pnpm workspaces, Nx, Turborepo). A frequent pattern in full-stack starters:
 
 ```
 <root>/
-├── backend/          # Python (FastAPI/Django) — pyproject.toml proprio
-├── frontend/         # Node.js (React/Next) — package.json proprio
-├── docker-compose.yml  # Unico orchestratore
-└── .github/          # CI condiviso
+├── backend/          # Python (FastAPI/Django) — its own pyproject.toml
+├── frontend/         # Node.js (React/Next) — its own package.json
+├── docker-compose.yml  # The only orchestrator
+└── .github/          # Shared CI
 ```
 
-**Detection**: `docker-compose.yml` o `compose.yml` in root + sub-cartelle con manifest separati (`pyproject.toml`, `package.json`) + **assenza** di workspace manager (`pnpm-workspace.yaml`, `nx.json`, `turbo.json`, `lerna.json`).
+**Detection**: `docker-compose.yml` or `compose.yml` in the root + sub-folders with separate manifests (`pyproject.toml`, `package.json`) + **no** workspace manager (`pnpm-workspace.yaml`, `nx.json`, `turbo.json`, `lerna.json`).
 
-**Come mapparlo**:
-- Sezione 1 (Metadata): nota che è un lossy monorepo orchestrato via Docker Compose, senza workspace manager
-- Sezione 3 (Architecture): mostra struttura root + brief recap di ciascun sub-project
-- Esegui Phase 1-5 per `backend/` (usando `python-patterns.md`) e per `frontend/` (usando `node-patterns.md`) separatamente
-- Documenta in §9 Quick-Lookup: "per lanciare il sistema intero → `docker compose up`"
+**How to map it**:
+- Topic 1 (Metadata): note that it is a lossy monorepo orchestrated via Docker Compose, with no workspace manager
+- Topic 3 (Architecture): show the root structure + a brief recap of each sub-project
+- Run Phase 1-5 for `backend/` (with `python-patterns.md`) and for `frontend/` (with `node-patterns.md`) separately
+- Document in topic 9 Quick-Lookup: "to start the whole system → `docker compose up`"
 
 ---
 
 ## Phase 1 — Project Metadata
 
-Sempre eseguita. Bassissimo costo, alto valore.
+Always run. Very low cost, high value.
 
 ### 1.1 Language version
-- Python: `python_requires` in setup.py/pyproject.toml, `.python-version` (pyenv), runtime in Dockerfile
+- Python: `python_requires` in setup.py/pyproject.toml, `.python-version` (pyenv), runtime in the Dockerfile
 - Node: `engines.node` in package.json, `.nvmrc`, `.node-version`
 - Go: `go.mod` → `go X.Y`
 - Rust: `rust-toolchain.toml`, `Cargo.toml` → `rust-version`
 - Java: `<java.version>` in pom.xml, `jvmTarget` in build.gradle
 
 ### 1.2 Package manager
-Identifica da lock file:
-- Python: `uv.lock` (uv), `poetry.lock` (Poetry), `Pipfile.lock` (pipenv), nessuno (pip raw)
-- Node: `package-lock.json` (npm), `yarn.lock` (Yarn), `pnpm-lock.yaml` (pnpm), `bun.lock` (Bun; `bun.lockb` nei progetti più vecchi)
+Identify it from the lock file:
+- Python: `uv.lock` (uv), `poetry.lock` (Poetry), `Pipfile.lock` (pipenv), none (raw pip)
+- Node: `package-lock.json` (npm), `yarn.lock` (Yarn), `pnpm-lock.yaml` (pnpm), `bun.lock` (Bun; `bun.lockb` in older projects)
 
-### 1.3 Dependencies critical
-Leggi il manifest di dependencies, estrai quelle architetturalmente rilevanti. **NON elencare tutte** — solo quelle che cambiano come si lavora col progetto.
+### 1.3 Critical dependencies
+Read the dependency manifest, extract the architecturally relevant ones. **Do NOT list them all** — only those that change how you work with the project.
 
-Per Python esempi critical:
+Critical examples for Python:
 - Web framework (Django, FastAPI, Flask, Starlette, Litestar)
 - ORM (SQLAlchemy, Django ORM, Tortoise, peewee, prisma-py)
 - Async (asyncio, uvloop, anyio, trio)
@@ -139,58 +139,60 @@ Per Python esempi critical:
 - LLM (anthropic, openai, langchain, langgraph)
 - Data science (pandas, numpy, polars, scikit-learn, torch)
 
-Vedi `python-patterns.md` per la lista completa con conseguenze architetturali.
+See `python-patterns.md` for the full list with architectural consequences.
 
 ### 1.4 Configuration & secrets
-- `.env.example` / `.env.template`: variabili che il progetto si aspetta
-- `config/` o `settings/`: file di configurazione
+- `.env.example` / `.env.template`: variables the project expects
+- `config/` or `settings/`: configuration files
 - Secrets management: Doppler, Vault, AWS Secrets Manager, .env loaders (python-dotenv, dotenv)
 
+Variable names go in the map, never their values.
+
 ### 1.5 Containerization & infra
-- `Dockerfile`: come si builda il container
-- `docker-compose.yml`: servizi (Postgres, Redis, Mailpit, etc.)
-- `Makefile` / `Justfile` / `taskfile.yml`: scorciatoie comandi
-- `terraform/`, `ansible/`, `pulumi/`: IaC (se presenti)
+- `Dockerfile`: how the container is built
+- `docker-compose.yml`: services (Postgres, Redis, Mailpit, etc.)
+- `Makefile` / `Justfile` / `taskfile.yml`: command shortcuts
+- `terraform/`, `ansible/`, `pulumi/`: IaC (if present)
 - `.github/workflows/`: CI/CD pipelines
 
 ---
 
 ## Phase 2 — Entry Points
 
-Cuore della mappa: da dove parte l'app e dove sono i punti di ingresso?
+The heart of the map: where does the app start and where are the ways in?
 
 ### 2.1 Main entry point
-Dove parte l'esecuzione:
+Where execution starts:
 - Python: `if __name__ == "__main__"`, `manage.py runserver` (Django), `uvicorn app.main:app` (FastAPI), CLI tools (`if __name__ == "__main__": typer.run(...)`)
 - Node: `package.json` → `"main"` / `"scripts.start"`, `index.js`, `src/main.ts`, `pages/index.tsx`
-- Go: `func main()` in `cmd/<name>/main.go` o `main.go`
-- Rust: `src/main.rs` o `src/bin/<name>.rs`
+- Go: `func main()` in `cmd/<name>/main.go` or `main.go`
+- Rust: `src/main.rs` or `src/bin/<name>.rs`
 
-### 2.2 Web routes / API surface (se applicabile)
-Per backend web:
+### 2.2 Web routes / API surface (if applicable)
+For web backends:
 - Django: `urls.py` (root + per-app)
 - FastAPI: `app.include_router(...)`, `@router.get(...)`, `@router.post(...)`
 - Flask: `@app.route(...)`, blueprint
-- Express: `app.use(...)`, `app.get(...)`, route file
-- NestJS: `@Controller`, decoratori route
+- Express: `app.use(...)`, `app.get(...)`, route files
+- NestJS: `@Controller`, route decorators
 
-Compila tabella endpoint principali (non TUTTI, solo quelli architetturalmente significativi):
+Fill in a table of the main endpoints (not ALL of them, only the architecturally significant ones):
 ```
-| Method | Path | Handler | Note |
+| Method | Path | Handler | Notes |
 |---|---|---|---|
 | GET | /api/v1/users | UserController.list | Auth required |
-| POST | /api/v1/orders | OrderController.create | Idempotente |
+| POST | /api/v1/orders | OrderController.create | Idempotent |
 ```
 
-### 2.3 CLI commands (se applicabile)
+### 2.3 CLI commands (if applicable)
 - Python Click/Typer: `@click.command`, `@app.command()`
 - Django: management commands in `<app>/management/commands/`
 - Node: `bin/` scripts, CLI tools
 - Go: cobra commands
 
-### 2.4 Worker / background tasks (se applicabile)
+### 2.4 Workers / background tasks (if applicable)
 - Celery: `@app.task`, `tasks.py`
-- RQ / dramatiq / arq: simili
+- RQ / dramatiq / arq: similar
 - BullMQ / Bee Queue (Node): job processor
 - Cron tasks: scheduler config
 
@@ -199,22 +201,22 @@ Compila tabella endpoint principali (non TUTTI, solo quelli architetturalmente s
 ## Phase 3 — Architecture
 
 ### 3.1 Folder structure overview
-Documenta la convenzione di organizzazione: src-layout vs flat-layout, monorepo, MVC, hexagonal, etc.
+Document the organization convention: src-layout vs flat-layout, monorepo, MVC, hexagonal, etc.
 
-Mappa le cartelle principali con commento di una riga:
+Map the main folders with a one-line comment:
 ```
 src/
-├── api/         # endpoint FastAPI
-├── core/        # config, security, dependencies DI
+├── api/         # FastAPI endpoints
+├── core/        # config, security, DI dependencies
 ├── models/      # SQLAlchemy ORM
 ├── schemas/     # Pydantic v2 DTOs
 ├── services/    # business logic
 ├── workers/     # Celery tasks
-└── utils/       # helper trasversali
+└── utils/       # cross-cutting helpers
 ```
 
 ### 3.2 Architectural pattern(s)
-Spesso un progetto usa più pattern in stack, uno dentro l'altro:
+A project often uses several stacked patterns, one inside the other:
 - MVC / MVP / MVVM (Django, Spring, Rails)
 - Hexagonal / Ports & Adapters (DDD-style)
 - Clean Architecture (entities/use cases/interface adapters/frameworks)
@@ -224,15 +226,15 @@ Spesso un progetto usa più pattern in stack, uno dentro l'altro:
 - CQRS / Event Sourcing
 - Pipeline / data flow (ETL, ML pipeline)
 
-**Non forzare un singolo pattern**. Documenta tutti quelli presenti e a che layer operano.
+**Do not force a single pattern**. Document all those present and at which layer they operate.
 
 ### 3.3 Critical systems
 
 #### Auth & authorization
-- Sistema di auth: session-based, JWT, OAuth, SAML, custom?
+- Auth system: session-based, JWT, OAuth, SAML, custom?
 - Library: dj-rest-auth, authlib, passport, auth0-sdk, lucia-auth, NextAuth.js
 - Roles/permissions: Django permissions, casbin, Cerbos, custom RBAC
-- Quale endpoint protegge cosa?
+- What protects which endpoint?
 
 #### Database & persistence
 - DB: Postgres, MySQL, SQLite, MongoDB, Redis (KV/cache)
@@ -260,34 +262,34 @@ Spesso un progetto usa più pattern in stack, uno dentro l'altro:
 - Custom error middleware
 
 ### 3.4 Domain models
-Mappa le entità core (models / schemas / structs) con relazioni 1-line:
+Map the core entities (models / schemas / structs) with one-line relations:
 ```
 User 1—N Order N—1 Product
 User 1—1 Profile
 Order 1—N OrderItem N—1 Product
 ```
 
-Mostra solo i modelli **architetturalmente significativi**, non TUTTI.
+Show only the **architecturally significant** models, not ALL of them.
 
 ---
 
 ## Phase 4 — Build / Test / Run
 
-Comandi giornalieri che servono allo sviluppatore.
+The daily commands a developer needs.
 
 ### 4.1 Setup
-Come si setta l'ambiente dev:
+How the dev environment is set up:
 ```
 git clone <repo>
 uv venv && uv pip sync requirements.txt    # Python uv
 poetry install                              # Python poetry
 npm install                                  # Node
 go mod download                              # Go
-docker compose up -d                         # se containerizzato
+docker compose up -d                         # if containerized
 ```
 
 ### 4.2 Run dev
-Come si avvia in locale:
+How to start it locally:
 ```
 uv run python manage.py runserver            # Django
 uv run uvicorn app.main:app --reload         # FastAPI
@@ -297,7 +299,7 @@ go run cmd/server/main.go                    # Go
 
 ### 4.3 Test
 - Framework
-- Comando per single test e full suite
+- Command for a single test and for the full suite
 - Coverage tool
 
 ### 4.4 Lint / format / type check
@@ -307,82 +309,82 @@ go run cmd/server/main.go                    # Go
 - Pre-commit hooks (`.pre-commit-config.yaml`, husky)
 
 ### 4.5 Build / package / deploy
-- Build production
+- Production build
 - Container build
 - Deploy strategy (CI/CD pipeline, manual, k8s)
 
 ---
 
-## Phase 5 — Conventions (auto-detect + utente)
+## Phase 5 — Conventions (auto-detect + user)
 
 ### 5.1 Naming conventions (auto)
-Osserva:
-- Python: snake_case modules + PascalCase classes (PEP 8 default), prefix custom?
-- Node: camelCase / PascalCase, file naming (kebab-case vs PascalCase per components)
+Observe:
+- Python: snake_case modules + PascalCase classes (PEP 8 default), custom prefix?
+- Node: camelCase / PascalCase, file naming (kebab-case vs PascalCase for components)
 - Folder organization: feature-based vs layer-based
 
-### 5.2 Critical paths (auto + utente)
-Se l'utente è disponibile, chiedi:
-- "Ci sono parti del codice fragili da non toccare?"
-- "Ci sono file generati che non vanno modificati a mano?"
-- "Configurazioni master da non rompere?"
+### 5.2 Critical paths (auto + user)
+If the user is available, ask:
+- "Are there fragile parts of the code that should not be touched?"
+- "Are there generated files that must not be edited by hand?"
+- "Master configurations that must not be broken?"
 
-**Sessione non interattiva** (`-p`, subagent, background) o utente non disponibile: inferisci dai segnali del codice e marca `**[Inferito]**:`
+**Non-interactive session** (`-p`, subagent, background) or user not available: infer from the signals in the code and mark `**[Inferred]**:` (`**[Inferito]**:` in Italian maps)
 
-| Segnale | Inferenza per §"NOT touch" |
+| Signal | Inference for topic 8 "NOT touch" |
 |---|---|
-| Migrations applicate in prod | "Non editare file migrations già applicate" |
-| Generated code (`*.gen.go`, `prisma client`, OpenAPI) | "Rigenerati da tool, non editare a mano" |
-| Configurazione master in YAML/JSON | "Validare il tooling che la legge prima di cambiare schema" |
-| Lock file | "Non editare a mano, usa il package manager" |
-| Vendor / node_modules / .venv | "Cartelle gestite da tooling, non committare modifiche" |
-| File `.env` / secrets | "Non committare, sostituire con env vars in prod" |
+| Migrations applied in prod | "Do not edit migration files already applied" |
+| Generated code (`*.gen.go`, `prisma client`, OpenAPI) | "Regenerated by tools, do not edit by hand" |
+| Master configuration in YAML/JSON | "Validate the tooling that reads it before changing the schema" |
+| Lock file | "Do not edit by hand, use the package manager" |
+| Vendor / node_modules / .venv | "Folders managed by tooling, do not commit changes" |
+| `.env` files / secrets | "Do not commit, replace with env vars in prod" |
 
 ### 5.3 Lessons learned
 
-Solo se tracciabili a osservazioni concrete del codice. Esempi ammessi:
+Only if traceable to concrete observations of the code. Examples allowed:
 
-✅ *"`[Inferito]` Tutte le query DB passano da `get_db()` dependency injection (osservato in 23 endpoint). Bypassare rompe la connection pool."*
+✅ *"`[Inferred]` All DB queries go through the `get_db()` dependency injection (observed in 23 endpoints). Bypassing it breaks the connection pool."*
 
-❌ NON ammesso: *"Il codice è ben strutturato"* (giudizio)
+❌ NOT allowed: *"The code is well structured"* (a judgement)
 
-Regola di tracciabilità: una lesson inferita è ammessa solo se rimanda a un'osservazione concreta del codice, citata nella voce (file, numero di occorrenze, commento, test) e marcata `**[Inferito]**:`. Senza evidenza non si scrive.
+Traceability rule: an inferred lesson is allowed only if it points to a concrete observation of the code, cited in the entry (file, number of occurrences, comment, test) and marked `**[Inferred]**:`. No evidence, no entry.
 
 | | Lessons (topic 7) | NOT touch (topic 8) |
 |---|---|---|
-| Cosa contiene | Un errore già pagato o una regola che il codice rispetta ovunque, con la causa | Ciò che non va modificato a mano, e perché |
-| Da dove viene | Osservazione del codice, storia del progetto, utente | Tabella segnali → inferenze di 5.2, utente |
+| What it holds | A mistake already paid for, or a rule the code respects everywhere, with its cause | What must not be edited by hand, and why |
+| Where it comes from | Observation of the code, project history, user | Signals → inferences table in 5.2, user |
 
-Nessuna lesson tracciabile → scrivi nel topic 7: «Sezione popolata dal team col tempo. Auto-generata: nessuna lesson tracciabile in questa pass.»
+No traceable lesson → write in topic 7: "Section filled in by the team over time. Auto-generated: no traceable lesson in this pass."
 
 ---
 
-## Phase 6 — Generate cartella `pmap/`
+## Phase 6 — Generate the `pmap/` folder
 
-Genera la cartella `pmap/` nella location scelta (Step 1.b), dai template:
-- `INDEX.md` da `assets/index_template.md` — always-on. Frontmatter (Location, Project type, Depth, Mode, Auto-update, Date) + routing con **copertura** ⬜/🟡/✅ per topic + "DA QUI". La copertura vive SOLO qui.
-- `map/N-topic.md` da `assets/topic_template.md` — **un file per topic esplorato**, mai un MAP unico. In modo Seed crea solo i file dei topic esplorati (1, 2, 3), con la riga `Da esplorare:` nei due parziali; i restanti restano ⬜ in INDEX senza file. Topic oltre ~6000 c → sotto-topic `map/N.M-….md`.
-- `STATUS.md` + `STATUS.archive.md` da `assets/project_status_template.md` — STATUS solo task corrente; backlog/idee/aree Grow (in Seed: i topic ⬜) → archivio.
-- `CHANGELOG.md` da `assets/changelog_template.md` — prima riga "Mappa generata".
+Generate the `pmap/` folder in the chosen location (Step 1.b), from the templates:
+- `INDEX.md` from `assets/index_template.md` — always-on. Frontmatter (Location, Project type, Depth, Mode, Auto-update, Date) + routing with ⬜/🟡/✅ **coverage** per topic + "START HERE". Coverage lives ONLY here.
+- `map/N-topic.md` from `assets/topic_template.md` — **one file per explored topic**, never a single MAP. In Seed mode create only the files of the explored topics (1, 2, 3), with the `To explore:` line in the two partial ones; the rest stay ⬜ in INDEX with no file. Topic over ~6000 chars → sub-topics `map/N.M-….md`.
+- `STATUS.md` + `STATUS.archive.md` from `assets/project_status_template.md` — STATUS current task only; backlog/ideas/Grow areas (in Seed: the ⬜ topics) → archive.
+- `CHANGELOG.md` from `assets/changelog_template.md` — first row "Map generated".
 
-Topic adattivi (un file `map/` ciascuno):
+Adaptive topics (one `map/` file each):
 
-| Topic | Sempre? | Quando |
+| Topic | Always? | When |
 |---|---|---|
-| 1. Metadata | Sì | Sempre |
-| 2. Entry Points | Sì | Sempre |
-| 3. Architecture | Sì | Sempre |
-| 4. Build/Run/Test | Sì | Sempre |
-| 5. Domain Models | Solo backend | Se ORM/schema rilevati (altrimenti `n/a` in INDEX) |
-| 6. API Schema | Solo web backend | Se framework web rilevato (altrimenti `n/a` in INDEX) |
-| 7. Lessons Learned | Standard+ | Se tracciabili |
-| 8. NOT touch | Standard+ | Se segnali rilevati |
-| 9. Quick-Lookup | Sì | "Dove sta..." tabella |
+| 1. Metadata | Yes | Always |
+| 2. Entry Points | Yes | Always |
+| 3. Architecture | Yes | Always |
+| 4. Build/Run/Test | Yes | Always |
+| 5. Domain Models | Backend only | If an ORM/schema is detected (otherwise `n/a` in INDEX) |
+| 6. API Schema | Web backend only | If a web framework is detected (otherwise `n/a` in INDEX) |
+| 7. Lessons Learned | Standard+ | If traceable |
+| 8. NOT touch | Standard+ | If signals are detected |
+| 9. Quick-Lookup | Yes | "Where is..." table |
 
 ### Depth filtering
 
-| Depth | Phasi incluse |
+| Depth | Phases included |
 |---|---|
 | Quick | 0, 1, 2.1-2.2, 3.1, 4.1-4.3 |
-| Standard | 0, 1, 2, 3 (escluso 3.4 deep), 4, 5 (auto-detect parts) |
-| Deep | Tutte + dettaglio singoli moduli + relazioni complete |
+| Standard | 0, 1, 2, 3 (except deep 3.4), 4, 5 (auto-detect parts) |
+| Deep | All + detail of single modules + complete relations |

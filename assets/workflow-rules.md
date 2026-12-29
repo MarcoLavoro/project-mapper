@@ -1,54 +1,54 @@
 # Workflow rules — project
 
-> Regole di **come lavorare** (non di cosa documentare). Vanno nel `CLAUDE.md` del progetto target, NON nella skill di mapping.
-> Copia il blocco sotto nel tuo `CLAUDE.md`, o chiedi a `project-mapper-setup` di appenderlo (lo fa solo su richiesta). Se il `CLAUDE.md` ha già un gate anti-correzione o uno stop-to-test, non duplicarli: tieni solo le sezioni che mancano.
-> Solo le soglie della mappa hanno un controllo deterministico nell'hook (`housekeeping-check.ps1`). Per le regole qui sotto il controllo vero è la toolchain del progetto (test, linter, healthcheck): la prosa serve a far **leggere** quei segnali, non a sostituirli.
+> Rules on **how to work** (not on what to document). They go in the `CLAUDE.md` of the target project, NOT in the mapping skill.
+> Copy the block below into your `CLAUDE.md`, or ask `project-mapper-setup` to append it (it does so only on request), translated if that file is in another language. If the `CLAUDE.md` already has an anti-correction gate or a stop-to-test, do not duplicate them: keep only the sections that are missing.
+> Only the map limits have a deterministic check in the hook (`housekeeping-check.ps1`). For the rules below the real check is the project's toolchain (tests, linter, healthcheck): the prose is there to get those signals **read**, not to replace them.
 
 ---
 
-## Preflight prima di ogni test
+## Preflight before every test
 
-Prima di dare per buono un risultato, verifica di aver misurato la cosa giusta:
+Before accepting a result, check that you measured the right thing:
 
-- **Codice giusto** — quello che gira è la copia che hai modificato (nessun build stale, nessun container/venv/`node_modules` vecchio, nessun processo avviato prima dell'edit).
-- **Ambiente giusto** — le variabili, il DB, il profilo di config sono quelli attesi, non quelli di un'altra sessione.
-- **Comando giusto** — lo stesso entry point documentato nel topic 4 Build/Run/Test della mappa.
+- **Right code** — what is running is the copy you changed (no stale build, no old container/venv/`node_modules`, no process started before the edit).
+- **Right environment** — variables, DB and config profile are the expected ones, not those of another session.
+- **Right command** — the same entry point documented in topic 4 Build/Run/Test of the map.
 
-Se uno dei tre non torna, il comportamento osservato **non è** una prova sul codice: si sistema l'ambiente, non il codice.
+If one of the three does not add up, the behaviour you saw is **not** evidence about the code: fix the environment, not the code.
 
-## Osserva prima di modificare
+## Observe before changing
 
-Difetto visibile solo a runtime → il **primo** intervento è una fotografia dello stato (log, valori effettivi, payload, query eseguite, stack), a **zero modifiche**. Nessun parametro si cambia al primo giro.
+Defect visible only at runtime → the **first** move is a snapshot of the state (logs, actual values, payloads, executed queries, stack), with **zero changes**. No parameter is changed on the first round.
 
-Toccare prima di osservare trasforma una diagnosi in una serie di tentativi, e ogni tentativo costa un giro completo di build+test.
+Touching before observing turns a diagnosis into a series of attempts, and every attempt costs a full build+test round.
 
-## Fonti
+## Sources
 
-- **Log**: il file/stream autorevole del progetto, filtrato e letto **dalla coda**. Un output vuoto non significa "nessun errore": può voler dire che stai guardando la fonte sbagliata.
-- **CHANGELOG** della mappa: mai `Read`, solo `Grep` sulla voce.
-- **Mappa**: `pmap/INDEX.md` per orientarsi, non la cartella intera. Sui file già mappati, letture mirate, una volta sola.
+- **Logs**: the project's authoritative file/stream, filtered and read **from the tail**. Empty output does not mean "no errors": you may be looking at the wrong source.
+- **CHANGELOG** of the map: never `Read`, only `Grep` for the entry.
+- **Map**: `pmap/INDEX.md` to get oriented, not the whole folder. On files already mapped, targeted reads, once only.
 
-## Gate anti-correzione
+## Anti-correction gate
 
-Prima di **costruire** qualcosa (modulo, endpoint, servizio, migration, file, abstraction, dipendenza) che **non è presente** in una spec, documentazione o richiesta esplicita dell'utente:
+Before **building** something (module, endpoint, service, migration, file, abstraction, dependency) that is **not in** a spec, the documentation or an explicit request from the user:
 
-- **Fermati e conferma con l'utente.** Descrivi cosa stai per creare e perché.
-- Non inventare struttura "di iniziativa" (es. nuovo layer, servizio duplicato, tabella extra) per poi doverla annullare.
-- Se la spec è ambigua, chiedi quale interpretazione vale — non sceglierne una a caso e procedere.
-- Eccezione: micro-modifiche ovvie e reversibili dentro a un task già concordato.
+- **Stop and confirm with the user.** Describe what you are about to create and why.
+- Do not make up structure "on your own initiative" (e.g. a new layer, a duplicate service, an extra table) only to have to undo it.
+- If the spec is ambiguous, ask which reading holds — do not pick one at random and go on.
+- Exception: obvious, reversible micro-changes inside a task already agreed.
 
-Principio: **spec-grounded defaults**. Il default è ciò che la documentazione dice, non ciò che sembra comodo.
+Principle: **spec-grounded defaults**. The default is what the documentation says, not what looks convenient.
 
 ## Stop-to-test
 
-Quando un pezzo di lavoro diventa **testabile dall'utente** (una feature gira, un endpoint risponde, un comando completa, un flusso è end-to-end):
+When a piece of work becomes **testable by the user** (a feature runs, an endpoint answers, a command completes, a flow is end-to-end):
 
-- **Fermati e fai provare l'utente** prima di andare avanti.
-- Non accumulare più feature non testate in fila: ogni blocco testabile → stop → feedback → prosegui.
-- Riporta cosa testare e come (comando, endpoint + payload, input attesi, output atteso).
+- **Stop and let the user try it** before going on.
+- Do not pile up untested features: each testable block → stop → feedback → continue.
+- Say what to test and how (command, endpoint + payload, expected inputs, expected output).
 
-Principio: il feedback umano precoce costa meno della correzione di rotta tardiva.
+Principle: early human feedback costs less than a late change of course.
 
 ---
 
-*Separate dal mapping di proposito: l'architettura (mappa) è stabile, il workflow è trasversale a ogni task.*
+*Kept apart from the mapping on purpose: the architecture (map) is stable, the workflow cuts across every task.*

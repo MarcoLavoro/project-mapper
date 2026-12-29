@@ -1,10 +1,10 @@
 # Python Patterns Library
 
-Coverage **deep** per progetti Python. Riconosci framework, pattern, packaging moderno, conseguenze architetturali.
+**Deep** coverage of Python projects. Recognize framework, patterns, modern packaging, architectural consequences.
 
-## Indice
+## Contents
 
-File lungo: non leggerlo intero. `Grep "^## "` per trovare la sezione dello stack rilevato, poi `Read` con offset su quella sola.
+Long file: do not read it whole. `Grep "^## "` to find the section of the detected stack, then `Read` with offset on that one only.
 
 1. [Packaging & dependency management](#packaging--dependency-management)
 2. [Web frameworks](#web-frameworks)
@@ -26,12 +26,12 @@ File lungo: non leggerlo intero. `Grep "^## "` per trovare la sezione dello stac
 ## Packaging & dependency management
 
 ### Modern (PEP 621 + lockfile)
-- **uv** (Astral, raccomandato 2024+): `pyproject.toml` + `uv.lock`. Velocissimo, drop-in replacement per pip + virtualenv + pip-tools
-- **Poetry**: `pyproject.toml` + `poetry.lock`. Maturo, virtualenv built-in
+- **uv** (Astral, recommended 2024+): `pyproject.toml` + `uv.lock`. Very fast, drop-in replacement for pip + virtualenv + pip-tools
+- **Poetry**: `pyproject.toml` + `poetry.lock`. Mature, virtualenv built-in
 - **PDM**: `pyproject.toml` + `pdm.lock`. PEP 621-first
-- **Hatch**: `pyproject.toml` + ambiente isolato. Tool ufficiale PyPA
+- **Hatch**: `pyproject.toml` + isolated environment. Official PyPA tool
 
-Indicatori nel pyproject.toml:
+Indicators in pyproject.toml:
 ```toml
 [tool.uv]                # → uv
 [tool.poetry]            # → Poetry
@@ -39,57 +39,57 @@ Indicatori nel pyproject.toml:
 [tool.hatch]             # → Hatch
 ```
 
-### Legacy (ancora comuni)
-- **pip + requirements.txt**: senza lockfile vero (a meno di pip-tools / `requirements.txt` con hash)
+### Legacy (still common)
+- **pip + requirements.txt**: no real lockfile (unless pip-tools / `requirements.txt` with hashes)
 - **pipenv**: `Pipfile` + `Pipfile.lock`
-- **conda**: `environment.yml` (tipico data science / scientific computing)
+- **conda**: `environment.yml` (typical of data science / scientific computing)
 
 ### Layout
-- **src-layout**: `src/<package>/` (consigliato per library)
-- **flat-layout**: `<package>/` direttamente in root (più tipico per app)
+- **src-layout**: `src/<package>/` (recommended for libraries)
+- **flat-layout**: `<package>/` directly in the root (more typical for apps)
 
-### Quando documentare nella mappa
-- Quale tool è in uso (uv/poetry/pip/...) → comando install/sync differente
-- Lock file presente o no → riproducibilità
+### When to document it in the map
+- Which tool is in use (uv/poetry/pip/...) → different install/sync command
+- Lock file present or not → reproducibility
 - src vs flat layout → import path
 
 ---
 
 ## Web frameworks
 
-### Detection rapida
+### Quick detection
 
 | Import / file | Framework |
 |---|---|
-| `from django import` / `manage.py` | **Django** (sync default, async incrementale) |
+| `from django import` / `manage.py` | **Django** (sync default, incremental async) |
 | `from fastapi import FastAPI` | **FastAPI** (async-first) |
 | `from flask import Flask` | **Flask** (sync) |
-| `from starlette import` | **Starlette** (FastAPI deps) o usato standalone |
+| `from starlette import` | **Starlette** (FastAPI deps) or used standalone |
 | `from litestar import` | **Litestar** (Starlette successor, async) |
 | `from sanic import` | **Sanic** (async, perf-focused) |
 | `from aiohttp import web` | **aiohttp.web** (async) |
 | `from tornado import` | **Tornado** (legacy async) |
 | `from bottle import` | **Bottle** (single-file, micro) |
 
-### Conseguenze architetturali
+### Architectural consequences
 
 | Framework | Routing | Validation | DI | Async | OpenAPI |
 |---|---|---|---|---|---|
-| Django | urls.py | forms / DRF serializers | non built-in (DI patterns custom) | async views + ORM async (`aget`, `acreate`…) | drf-spectacular |
-| FastAPI | decoratori + APIRouter | Pydantic | Depends() | nativo | built-in |
-| Flask | decoratori + Blueprint | Marshmallow / pydantic addon | flask-injector / custom | limitato | flasgger / apispec |
-| Litestar | decoratori + Router | msgspec / Pydantic | DI nativo | nativo | built-in |
+| Django | urls.py | forms / DRF serializers | not built-in (custom DI patterns) | async views + async ORM (`aget`, `acreate`…) | drf-spectacular |
+| FastAPI | decorators + APIRouter | Pydantic | Depends() | native | built-in |
+| Flask | decorators + Blueprint | Marshmallow / pydantic addon | flask-injector / custom | limited | flasgger / apispec |
+| Litestar | decorators + Router | msgspec / Pydantic | native DI | native | built-in |
 
 ---
 
 ## Django specifics
 
 ### Detection
-- `manage.py` nel root
-- `<project>/settings.py` o `<project>/settings/` (split)
+- `manage.py` in the root
+- `<project>/settings.py` or `<project>/settings/` (split)
 - `<project>/urls.py`, `<project>/asgi.py`, `<project>/wsgi.py`
 
-### Struttura tipica
+### Typical structure
 
 ```
 <project_root>/
@@ -98,13 +98,13 @@ Indicatori nel pyproject.toml:
 │   ├── settings/                   # Split settings (base.py, dev.py, prod.py, test.py)
 │   ├── urls.py                     # Root URL conf
 │   ├── asgi.py / wsgi.py
-│   └── celery.py                   # Se Celery
-└── apps/                           # Convenzione: una cartella per app
-    ├── users/                      # Custom User model — quasi sempre
+│   └── celery.py                   # If Celery
+└── apps/                           # Convention: one folder per app
+    ├── users/                      # Custom User model — almost always
     ├── ...
 ```
 
-Per ogni Django app:
+For every Django app:
 ```
 apps/<name>/
 ├── models.py                       # ORM models
@@ -121,22 +121,22 @@ apps/<name>/
 ```
 
 ### Settings split (best practice)
-- `settings/base.py` — comune
+- `settings/base.py` — shared
 - `settings/dev.py` — DEBUG=True, sqlite
 - `settings/prod.py` — DEBUG=False, real DB, secrets
 - `settings/test.py` — pytest-django, in-memory DB
 
-Setting `DJANGO_SETTINGS_MODULE` env var sceglie.
+The `DJANGO_SETTINGS_MODULE` env var selects one.
 
-### Pattern critici
-- **Custom User model dal giorno 1** (`AUTH_USER_MODEL = "users.User"`)
-- **Service layer** in `services/` per business logic (NOT in views/models)
-- **Signals parsimoniosamente** — preferire chiamate esplicite
-- **Migrations**: ogni modifica modello → migration committata. Mai `--fake` in prod
-- **Class-Based Views (CBV)** vs Function-Based Views (FBV) → osserva quale predomina
+### Critical patterns
+- **Custom User model from day 1** (`AUTH_USER_MODEL = "users.User"`)
+- **Service layer** in `services/` for business logic (NOT in views/models)
+- **Signals sparingly** — prefer explicit calls
+- **Migrations**: every model change → a committed migration. Never `--fake` in prod
+- **Class-Based Views (CBV)** vs Function-Based Views (FBV) → see which one prevails
 
 ### REST API
-- **Django REST Framework (DRF)** è quasi standard
+- **Django REST Framework (DRF)** is almost a standard
 - Detection: `from rest_framework`
 - ViewSets vs APIView vs generic views
 - Permissions: `IsAuthenticated`, custom permissions
@@ -145,13 +145,13 @@ Setting `DJANGO_SETTINGS_MODULE` env var sceglie.
 - Versioning: URL prefix `/api/v1/`, header-based
 
 ### Async views
-- `async def view(request)` funziona
-- ORM async: `await Model.objects.aget(...)`, `acreate(...)`, etc.
-- Attenzione: un middleware sync nella catena costringe Django a cambiare thread a ogni richiesta, e il vantaggio dell'async si perde
+- `async def view(request)` works
+- Async ORM: `await Model.objects.aget(...)`, `acreate(...)`, etc.
+- Careful: one sync middleware in the chain forces Django to switch thread at every request, and the async advantage is lost
 
 ### Admin
-- Default admin: spesso esteso pesantemente
-- **django-unfold** (moderno), **django-jet**, **django-grappelli** — admin themes
+- Default admin: often heavily extended
+- **django-unfold** (modern), **django-jet**, **django-grappelli** — admin themes
 - Custom admin actions in `admin.py`
 
 ---
@@ -160,17 +160,17 @@ Setting `DJANGO_SETTINGS_MODULE` env var sceglie.
 
 ### Detection
 - `from fastapi import FastAPI, APIRouter, Depends`
-- Entry point tipico: `app = FastAPI()` in `main.py` o `app/main.py`
-- Avvio: `uvicorn app.main:app --reload` o `gunicorn -k uvicorn.workers.UvicornWorker`
+- Typical entry point: `app = FastAPI()` in `main.py` or `app/main.py`
+- Start: `uvicorn app.main:app --reload` or `gunicorn -k uvicorn.workers.UvicornWorker`
 
-### Struttura tipica (vari layouts)
+### Typical structure (several layouts)
 
-#### Layout "single file" (piccolo)
+#### Layout "single file" (small)
 ```
-main.py                  # tutto qui
+main.py                  # everything here
 ```
 
-#### Layout "feature" (medio)
+#### Layout "feature" (medium)
 ```
 app/
 ├── main.py              # FastAPI app + include_router
@@ -178,7 +178,7 @@ app/
 │   ├── v1/
 │   │   ├── users.py     # APIRouter users
 │   │   ├── orders.py
-│   │   └── deps.py      # Dependencies condivise
+│   │   └── deps.py      # Shared dependencies
 ├── core/
 │   ├── config.py        # Pydantic Settings
 │   ├── security.py      # JWT, password hashing
@@ -186,26 +186,26 @@ app/
 ├── models/              # SQLAlchemy ORM
 ├── schemas/             # Pydantic DTO request/response
 ├── services/            # Business logic
-├── crud/                # Repository pattern (alternativa a services)
+├── crud/                # Repository pattern (alternative to services)
 └── workers/             # Celery / arq tasks
 ```
 
-### Pattern critici
+### Critical patterns
 - **Dependency Injection** via `Depends()`
-- **Pydantic Settings** per config: `BaseSettings` da `pydantic_settings`
-- **Async first**: `async def` ovunque, ORM async (SQLAlchemy async, Tortoise, asyncpg)
-- **OpenAPI auto** a `/docs` (Swagger) e `/redoc`
+- **Pydantic Settings** for config: `BaseSettings` from `pydantic_settings`
+- **Async first**: `async def` everywhere, async ORM (SQLAlchemy async, Tortoise, asyncpg)
+- **Automatic OpenAPI** at `/docs` (Swagger) and `/redoc`
 - **Background tasks** lightweight: `BackgroundTasks` parameter
-- **Lifespan events**: `@asynccontextmanager async def lifespan(app)` (deprecato `@app.on_event`)
+- **Lifespan events**: `@asynccontextmanager async def lifespan(app)` (deprecated: `@app.on_event`)
 
 ### Validation
-- **Pydantic v2** quasi sempre (v1 ancora in progetti vecchi)
+- **Pydantic v2** almost always (v1 still in old projects)
 - Request body: `body: SchemaIn`, query: `Annotated[..., Query(...)]`, path: `path_param: int`
 - Response models: `response_model=SchemaOut`
 
 ### Auth common patterns
 - OAuth2 password flow: `OAuth2PasswordBearer`
-- JWT: `python-jose` + `passlib` (legacy) o `pyjwt`
+- JWT: `python-jose` + `passlib` (legacy) or `pyjwt`
 - Session-based: cookie via SecureCookie / itsdangerous
 
 ---
@@ -214,10 +214,10 @@ app/
 
 ### Detection
 - `from flask import Flask`
-- Entry tipico: `app.py` o `wsgi.py`
-- Avvio: `flask run` o `gunicorn app:app`
+- Typical entry: `app.py` or `wsgi.py`
+- Start: `flask run` or `gunicorn app:app`
 
-### Struttura tipica
+### Typical structure
 ```
 app/
 ├── __init__.py          # App factory: create_app()
@@ -233,74 +233,74 @@ app/
 run.py                   # entry script
 ```
 
-### Pattern critici
-- **App factory pattern**: `create_app(config)` invece di module-level app
-- **Blueprints** per modularità (`Blueprint("name", __name__)`)
+### Critical patterns
+- **App factory pattern**: `create_app(config)` instead of a module-level app
+- **Blueprints** for modularity (`Blueprint("name", __name__)`)
 - **Extensions**: Flask-SQLAlchemy, Flask-Migrate, Flask-Login, Flask-WTF, Flask-Restx, Flask-Admin
 - **Application/Request context**: `current_app`, `g`, `request`
 
 ### Async support
-- `async def view()` supportato ma con limitazioni (richiede async-friendly extension)
+- `async def view()` supported but with limits (needs async-friendly extensions)
 
 ---
 
 ## Database & ORM
 
 ### SQLAlchemy
-- **Stile 1.x vs 2.x**: API significativamente diversa. Stile 1.x = `declarative_base()`, `Column(...)`, `session.query(...)`; stile 2.x = `DeclarativeBase`, `Mapped[...]` + `mapped_column(...)`, `select(...)`. `sessionmaker` c'è in entrambi: non distingue. Un progetto può mescolarli: annota quale prevale
-- **Async**: `AsyncSession` / `async_sessionmaker` da `sqlalchemy.ext.asyncio`, sempre con `select()`
-- **Declarative**: `class Model(Base)` con `__tablename__`
-- **Alembic** per migrations
+- **1.x vs 2.x style**: significantly different API. 1.x style = `declarative_base()`, `Column(...)`, `session.query(...)`; 2.x style = `DeclarativeBase`, `Mapped[...]` + `mapped_column(...)`, `select(...)`. `sessionmaker` exists in both: it does not tell them apart. A project can mix them: note which one prevails
+- **Async**: `AsyncSession` / `async_sessionmaker` from `sqlalchemy.ext.asyncio`, always with `select()`
+- **Declarative**: `class Model(Base)` with `__tablename__`
+- **Alembic** for migrations
 
-### SQLModel (FastAPI moderno)
+### SQLModel (modern FastAPI)
 
 Detection: `from sqlmodel import SQLModel, Field, Session, select`
 
-- **Creato da Sebastián Ramírez** (autore FastAPI). Combina SQLAlchemy + Pydantic in una classe sola.
-- **Pattern dominante in FastAPI moderno** (2024+). Vedi `full-stack-fastapi-template` come riferimento canonico.
+- **Created by Sebastián Ramírez** (author of FastAPI). Combines SQLAlchemy + Pydantic in a single class.
+- **Dominant pattern in modern FastAPI** (2024+). See `full-stack-fastapi-template` as the canonical reference.
 
-#### Pattern Base/Create/Update/Public (DTO multi-classe)
+#### Pattern Base/Create/Update/Public (multi-class DTO)
 
-Convenzione fortissima in progetti SQLModel:
+Very strong convention in SQLModel projects:
 
 ```python
 class UserBase(SQLModel):
-    """Campi condivisi tra Create/Update/Read"""
+    """Fields shared by Create/Update/Read"""
     email: EmailStr = Field(unique=True, index=True)
     full_name: str | None = None
 
 class UserCreate(UserBase):
-    """Schema input per POST /users"""
+    """Input schema for POST /users"""
     password: str
 
 class UserUpdate(SQLModel):
-    """Schema input per PATCH /users (tutto opzionale)"""
+    """Input schema for PATCH /users (everything optional)"""
     email: EmailStr | None = None
     password: str | None = None
 
 class User(UserBase, table=True):
-    """ORM model (table=True crea la tabella DB)"""
+    """ORM model (table=True creates the DB table)"""
     id: uuid.UUID = Field(primary_key=True)
     hashed_password: str
 
 class UserPublic(UserBase):
-    """Schema output per response_model — NO password!"""
+    """Output schema for response_model — NO password!"""
     id: uuid.UUID
 ```
 
-**Quando documentarlo nella mappa**:
-- Riconosci la convenzione e descrivila in §5 Domain Models come "Pattern SQLModel: Base/Create/Update/Public per ogni entity"
-- Conta i model con `table=True` per la lista entità
-- Conta i model senza `table=True` per la lista DTO
+**When to document it in the map**:
+- Recognize the convention and describe it in topic 5 Domain Models as "SQLModel pattern: Base/Create/Update/Public for every entity"
+- Count the models with `table=True` for the list of entities
+- Count the models without `table=True` for the list of DTOs
 
 #### Migrations
-- Tipicamente **Alembic** stesso (SQLModel è compatibile)
-- Configurazione: `alembic.ini` + `alembic/env.py`
-- Auto-generate model imports: `from app.models import SQLModel` per metadata
+- Typically **Alembic** itself (SQLModel is compatible)
+- Configuration: `alembic.ini` + `alembic/env.py`
+- Auto-generate model imports: `from app.models import SQLModel` for metadata
 
 #### Async
-- SQLModel funziona sync di default. Per async usare `from sqlmodel.ext.asyncio.session import AsyncSession`
-- Pattern moderno in FastAPI: `Depends(get_session)` con session sync via `with Session(engine) as session`
+- SQLModel works sync by default. For async use `from sqlmodel.ext.asyncio.session import AsyncSession`
+- Modern pattern in FastAPI: `Depends(get_session)` with a sync session via `with Session(engine) as session`
 
 ### Django ORM
 - `models.Model` subclass
@@ -308,21 +308,21 @@ class UserPublic(UserBase):
 - Querysets: `.filter()`, `.exclude()`, `.annotate()`, `.aggregate()`
 
 ### Tortoise ORM
-- Django-like ma async
+- Django-like but async
 - `from tortoise.models import Model`
 
 ### Prisma (Python client)
-- `prisma generate` produce client
+- `prisma generate` generates the client
 - Async-first
 
-### Drizzle / sqlc style (raro in Python)
+### Drizzle / sqlc style (rare in Python)
 - Schema-first, codegen
-- Typicamente Go/TS, esistono port Python
+- Typically Go/TS, Python ports exist
 
 ### pgvector
-- Extension Postgres per embedding storage (RAG, similarity search)
-- Detection: `from pgvector` in import
-- Conseguenza: probabile uso di embedding model + retrieval
+- Postgres extension for embedding storage (RAG, similarity search)
+- Detection: `from pgvector` in the imports
+- Consequence: probable use of an embedding model + retrieval
 
 ---
 
@@ -331,7 +331,7 @@ class UserPublic(UserBase):
 ### asyncio
 - Standard library
 - `async def` + `await`
-- Event loop: `asyncio.run()`, `asyncio.get_event_loop()` (deprecato)
+- Event loop: `asyncio.run()`, `asyncio.get_event_loop()` (deprecated)
 
 ### Concurrency primitives
 - `asyncio.gather()` — parallel
@@ -340,13 +340,13 @@ class UserPublic(UserBase):
 - `asyncio.Queue` — producer/consumer
 
 ### Alternative event loops
-- **uvloop** (Linux/macOS): cerca `import uvloop` o `--loop uvloop` nel comando di avvio
-- **anyio**: abstraction over asyncio + trio (FastAPI lo usa internamente)
+- **uvloop** (Linux/macOS): look for `import uvloop` or `--loop uvloop` in the start command
+- **anyio**: abstraction over asyncio + trio (FastAPI uses it internally)
 - **trio**: structured concurrency
 
 ### Async ORM gotchas
-- Non mescolare sync ORM con async views
-- SQLAlchemy async passa da un adapter greenlet: l'errore `MissingGreenlet` segnala I/O lazy fuori da `await`
+- Do not mix a sync ORM with async views
+- Async SQLAlchemy goes through a greenlet adapter: the `MissingGreenlet` error points at lazy I/O outside `await`
 
 ---
 
@@ -354,17 +354,17 @@ class UserPublic(UserBase):
 
 ### Celery
 - Detection: `from celery import Celery` + `celery_app = Celery(...)`
-- Tasks: `@app.task` decoratore
+- Tasks: `@app.task` decorator
 - Brokers: Redis, RabbitMQ
 - Beat: scheduler
-- Pattern: workers separati da web process
+- Pattern: workers separate from the web process
 
 ### RQ (Redis Queue)
 - `from rq import Queue`
-- Più leggero di Celery, Redis-only
+- Lighter than Celery, Redis-only
 
 ### dramatiq
-- Pythonic alternative a Celery
+- Pythonic alternative to Celery
 
 ### arq (async Celery)
 - Async-first, Redis-only
@@ -376,47 +376,47 @@ class UserPublic(UserBase):
 
 ### APScheduler
 - In-process scheduler (cron, interval)
-- Non distribuito (no multi-worker)
+- Not distributed (no multi-worker)
 
 ---
 
 ## Data validation
 
 ### Pydantic v2
-- Standard de facto 2023+
+- De facto standard since 2023
 - `from pydantic import BaseModel`
 - Field validators: `@field_validator`
 - Model validators: `@model_validator(mode="before"/"after")`
 - Settings: `from pydantic_settings import BaseSettings`
 
 ### Pydantic v1 (legacy)
-- `from pydantic import BaseModel` ma API diversa
-- Migration v1→v2 spesso WIP
+- `from pydantic import BaseModel` but a different API
+- v1→v2 migration often WIP
 
 ### msgspec
 - Performance-focused, Litestar default
 - `from msgspec import Struct`
 
 ### marshmallow / attrs
-- Più legacy, ancora comune in progetti pre-Pydantic
+- More legacy, still common in pre-Pydantic projects
 
 ### dataclasses + dataclasses-json
-- stdlib + library di terze parti
+- stdlib + third-party libraries
 
 ### Instructor (LLM structured output)
-- `import instructor` + client LLM avvolto (`instructor.from_…` / `instructor.patch`: l'API è cambiata tra versioni, leggi quella del progetto)
-- Wrap Pydantic per forzare LLM output strutturato
+- `import instructor` + wrapped LLM client (`instructor.from_…` / `instructor.patch`: the API changed between versions, read the project's own)
+- Wraps Pydantic to force structured LLM output
 
 ---
 
 ## Testing
 
 ### pytest (de facto standard)
-- File: `test_*.py` o `*_test.py`
+- File: `test_*.py` or `*_test.py`
 - Fixtures: `conftest.py`
 - Markers: `@pytest.mark.slow`, `@pytest.mark.integration`
 
-### pytest plugins comuni
+### Common pytest plugins
 - `pytest-django` — Django integration
 - `pytest-asyncio` — async test
 - `pytest-cov` — coverage
@@ -428,47 +428,47 @@ class UserPublic(UserBase):
 - `playwright` / `selenium` — browser e2e
 
 ### Coverage
-- `coverage.py` + report HTML/XML
+- `coverage.py` + HTML/XML report
 
 ### Property-based testing
 - `hypothesis` library
 
 ### Promptfoo (LLM testing)
 - File `promptfooconfig.yaml`
-- Regression test per prompt
+- Regression tests for prompts
 
 ---
 
 ## Linting / formatting / type checking
 
-### ruff (modern, raccomandato)
-- Linter + formatter unico (sostituisce black + isort + flake8 + pylint + pyflakes)
+### ruff (modern, recommended)
+- Single linter + formatter (replaces black + isort + flake8 + pylint + pyflakes)
 - `[tool.ruff]` in pyproject.toml
 - Config: `select`, `ignore`, `line-length`
 
 ### mypy / pyright / pytype
 - **mypy**: standard Python type checker
-- **pyright**: Microsoft, più veloce, default in VSCode (via Pylance)
+- **pyright**: Microsoft, faster, default in VSCode (via Pylance)
 - **pytype**: Google, infers types
 - `[tool.mypy]` in pyproject.toml
 - Plugin: `django-stubs`, `pydantic-mypy`
 
-### black + isort (legacy, sostituiti da ruff)
+### black + isort (legacy, replaced by ruff)
 
 ### pre-commit
 - `.pre-commit-config.yaml`
-- Hook che eseguono linter/formatter pre-commit
+- Hook that runs linter/formatter pre-commit
 
 ---
 
 ## Data science / ML patterns
 
 ### Detection
-- `requirements.txt` o `environment.yml` con: `numpy`, `pandas`, `scikit-learn`, `torch`, `tensorflow`, `jupyter`, `notebook`
+- `requirements.txt` or `environment.yml` with: `numpy`, `pandas`, `scikit-learn`, `torch`, `tensorflow`, `jupyter`, `notebook`
 - File `*.ipynb` (Jupyter notebooks)
-- Cartella `notebooks/` o `analysis/`
+- `notebooks/` or `analysis/` folder
 
-### Stack tipici
+### Typical stacks
 
 #### Classic ML
 - `numpy`, `pandas`, `scikit-learn`
@@ -497,22 +497,22 @@ class UserPublic(UserBase):
 - **Neptune**, **CometML**
 
 #### LLM
-- `anthropic`, `openai`, SDK Google (`google-genai`; `google-generativeai` nei progetti più vecchi)
-- **LangChain** / **LangGraph**: orchestrazione
+- `anthropic`, `openai`, Google SDK (`google-genai`; `google-generativeai` in older projects)
+- **LangChain** / **LangGraph**: orchestration
 - **LlamaIndex**: RAG
 - **Instructor**: structured output
 - **Langfuse** / **LangSmith**: observability
 
 ### Notebook gotchas
-- Notebooks NON sono codice testato: spesso replica logic that should live in `src/`
-- Cell ordering matters: notebooks possono mascherare bug stateful
+- Notebooks are NOT tested code: they often replicate logic that should live in `src/`
+- Cell ordering matters: notebooks can hide stateful bugs
 
 ---
 
 ## CLI tools
 
 ### Detection
-- `if __name__ == "__main__"` con CLI args parsing
+- `if __name__ == "__main__"` with CLI args parsing
 - `[project.scripts]` in pyproject.toml → entry points
 
 ### Frameworks
@@ -520,41 +520,41 @@ class UserPublic(UserBase):
 - **Click**: `@click.command`, `@click.option`
 - **Typer**: builds on Click, type-hint-driven
 - **Fire**: Google, auto-generates CLI from class
-- **Rich**: pretty terminal output (often used con CLI)
+- **Rich**: pretty terminal output (often used with CLIs)
 - **Textual**: TUI framework
 
 ---
 
 ## Antipattern detection
 
-Pattern da segnalare nella mappa (sezione "Lessons / NOT touch") **con neutralità**, per consapevolezza:
+Patterns to report in the map ("Lessons / NOT touch" topics) **neutrally**, for awareness:
 
 ### Wildcard imports
-- `from module import *` — perde namespace, breaks IDE
+- `from module import *` — loses the namespace, breaks IDE
 
 ### Mutable default arguments
 - `def f(x=[])` — classic bug
 
 ### God modules
-- `utils.py` >500 righe con responsabilità multiple → spesso candidate per split
+- `utils.py` >500 lines with multiple responsibilities → often a candidate for a split
 
-### Settings.py monolitico
-- Tutto Django settings in un singolo file con `if DEBUG:` — preferire split
+### Monolithic settings.py
+- All Django settings in a single file with `if DEBUG:` — prefer a split
 
 ### Async/sync mixing
-- `requests` (sync) chiamato da `async def view()` blocca event loop. Usare `httpx` async
+- `requests` (sync) called from `async def view()` blocks the event loop. Use async `httpx`
 
 ### Bare except
-- `except:` senza specificare exception → maschera bug
+- `except:` without naming an exception → hides bugs
 
 ### print debugging in production
-- `print()` invece di `logging` / `structlog`
+- `print()` instead of `logging` / `structlog`
 
-### requirements.txt senza lockfile
-- Build non riproducibili
+### requirements.txt without a lockfile
+- Non-reproducible builds
 
 ### secrets in repo
-- API key / password committati → security risk
+- API key / password committed → security risk
 
 ### Tests in production code path
-- `if __name__ == "__main__": test_function()` mescola test con codice
+- `if __name__ == "__main__": test_function()` mixes tests with code

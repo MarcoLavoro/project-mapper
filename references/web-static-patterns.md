@@ -1,19 +1,19 @@
 # Web Static & SPA Patterns
 
-Coverage **medium** per siti web statici, single-page application semplici, static site generators.
+**Medium** coverage of static websites, simple single-page applications, static site generators.
 
-## Detection rapida
+## Quick detection
 
-| Indizio | Tipo |
+| Clue | Type |
 |---|---|
-| `index.html` in root + nessun bundler config | HTML/CSS/JS vanilla |
+| `index.html` in root + no bundler config | HTML/CSS/JS vanilla |
 | `vite.config.js` + `index.html` + `src/main.ts` | **Vite vanilla SPA** |
-| `astro.config.mjs` + `src/pages/` | **Astro** (SSG/SSR ibrido) |
+| `astro.config.mjs` + `src/pages/` | **Astro** (hybrid SSG/SSR) |
 | `hugo.toml` / `config.toml` + `content/` + `layouts/` | **Hugo** (Go-based SSG) |
-| `_config.yml` + `_posts/` + Gemfile con `jekyll` | **Jekyll** (Ruby-based SSG) |
+| `_config.yml` + `_posts/` + Gemfile with `jekyll` | **Jekyll** (Ruby-based SSG) |
 | `.eleventy.js` / `eleventy.config.js` + `_includes/` | **Eleventy (11ty)** (JS-based SSG) |
 | `gatsby-config.js` | **Gatsby** (React SSG) |
-| `next.config.js` con `output: "export"` | **Next.js Static Export** |
+| `next.config.js` with `output: "export"` | **Next.js Static Export** |
 | `_quarto.yml` | **Quarto** (academic/scientific publishing) |
 | `mkdocs.yml` | **MkDocs** (Python, doc sites) |
 | `docusaurus.config.js` | **Docusaurus** (Meta, doc sites React-based) |
@@ -25,14 +25,14 @@ Coverage **medium** per siti web statici, single-page application semplici, stat
 
 ### Detection
 - `index.html` in root, no bundler
-- `<script src="...">` con file JS locali (no `type="module"` o con)
-- CSS in `<link>` o `<style>`
+- `<script src="...">` with local JS files (with or without `type="module"`)
+- CSS in `<link>` or `<style>`
 
-### Pattern comuni
-- Multi-page: file HTML separati (`index.html`, `about.html`, `contact.html`)
-- Shared header/footer: spesso duplicato (anti-DRY) o tramite include manuale
+### Common patterns
+- Multi-page: separate HTML files (`index.html`, `about.html`, `contact.html`)
+- Shared header/footer: often duplicated (anti-DRY) or via a manual include
 - Asset path: `/css/`, `/js/`, `/img/`, `/fonts/`
-- Build: nessuno, deploy diretto del file system
+- Build: none, direct deploy of the file system
 
 ### Modern vanilla
 - ES modules: `<script type="module" src="main.js">`
@@ -42,21 +42,21 @@ Coverage **medium** per siti web statici, single-page application semplici, stat
 
 ### Hosting
 - Static hosts: Netlify, Vercel, GitHub Pages, Cloudflare Pages, S3+CloudFront
-- Tipicamente `index.html` come entry, redirect SPA via `_redirects` (Netlify) o `vercel.json`
+- Typically `index.html` as entry, SPA redirect via `_redirects` (Netlify) or `vercel.json`
 
 ---
 
 ## Static Site Generators (SSG)
 
 ### Astro
-- **Astro Islands**: zero JS by default, idratazione selettiva
+- **Astro Islands**: zero JS by default, selective hydration
 - `src/pages/` → file-based routing
 - `src/layouts/` → layout components
-- `src/components/` → componenti (.astro, o React/Vue/Svelte/Solid)
+- `src/components/` → components (.astro, or React/Vue/Svelte/Solid)
 - Content collections: `src/content/<collection>/`
-- Output: HTML statico, SSR opzionale, server endpoints
+- Output: static HTML, optional SSR, server endpoints
 
-Struttura tipica:
+Typical structure:
 ```
 src/
 ├── pages/                    # Routes (index.astro, about.astro)
@@ -72,12 +72,12 @@ astro.config.mjs
 ```
 
 ### Hugo (Go)
-- Velocissimo (Go binary), no JS bundling
+- Very fast (Go binary), no JS bundling
 - `content/` markdown + frontmatter
 - `layouts/` templates (Go template syntax)
-- `themes/` riusabili
+- `themes/` reusable
 - `data/` JSON/YAML/TOML data files
-- `static/` asset serviti as-is
+- `static/` assets served as-is
 
 ### Jekyll (Ruby)
 - GitHub Pages native default
@@ -86,13 +86,13 @@ astro.config.mjs
 - Plugins via Gemfile
 
 ### Eleventy (11ty)
-- Più flessibile, vari template engine (Nunjucks, Liquid, Markdown, EJS, Handlebars)
+- More flexible, several template engines (Nunjucks, Liquid, Markdown, EJS, Handlebars)
 - `_includes/`, `_layouts/`
 - `.eleventy.js` config-based
 
 ### Docusaurus
 - React-based, doc-focused
-- MDX support nativo
+- Native MDX support
 - `docs/`, `blog/`, `src/pages/`
 - Versioning built-in
 - i18n built-in
@@ -100,41 +100,41 @@ astro.config.mjs
 ### MkDocs (Python)
 - Markdown → site
 - `mkdocs.yml` config
-- Material for MkDocs è il theme dominante
-- Plugin ecosystem ricco
+- Material for MkDocs is the dominant theme
+- Rich plugin ecosystem
 
 ---
 
-## SPA Single-Page Application (semplice)
+## SPA Single-Page Application (simple)
 
 ### Vite vanilla
-- Bundler senza framework
-- `index.html` punto di ingresso
+- Bundler with no framework
+- `index.html` as entry point
 - `src/main.ts` / `src/main.js`
 - HMR built-in
 - Output `dist/`
 
-### Single-page con React/Vue/Svelte (no SSR)
-- Vite o Create React App (deprecated)
+### Single-page with React/Vue/Svelte (no SSR)
+- Vite or Create React App (deprecated)
 - Routing: react-router, vue-router, svelte-spa-router
-- Deploy: static host con fallback a `index.html` (SPA mode)
+- Deploy: static host with fallback to `index.html` (SPA mode)
 
 ---
 
-## Build tools per static
+## Build tools for static sites
 
 ### Bundlers
 - **Vite** (modern default)
 - **Webpack** (legacy)
 - **Parcel** (zero-config)
 - **esbuild** standalone
-- **Rollup** (libraries, raro per static site)
+- **Rollup** (libraries, rare for static sites)
 
 ### CSS
 - **PostCSS** (Tailwind, autoprefixer, nesting)
-- **Sass/SCSS** (legacy ma ancora comune)
-- **Less** (raro)
-- **Tailwind CSS**: spesso usato anche per static (`tailwind.config.js`; nelle versioni recenti può non esserci e la config sta nel CSS, `@import "tailwindcss"`)
+- **Sass/SCSS** (legacy but still common)
+- **Less** (rare)
+- **Tailwind CSS**: often used for static sites too (`tailwind.config.js`; in recent versions it may be missing and the config lives in the CSS, `@import "tailwindcss"`)
 
 ### Image optimization
 - `astro:assets` (Astro)
@@ -146,26 +146,26 @@ astro.config.mjs
 
 ## SEO & metadata patterns
 
-- `<head>` con OpenGraph, Twitter Cards
-- Sitemap: `sitemap.xml` (auto-generato in molti SSG)
+- `<head>` with OpenGraph, Twitter Cards
+- Sitemap: `sitemap.xml` (auto-generated by many SSGs)
 - Robots: `robots.txt`
-- Structured data: JSON-LD nel `<head>`
+- Structured data: JSON-LD in the `<head>`
 
 ---
 
 ## Deployment patterns
 
 ### Static hosting
-- **Vercel**: `vercel.json`, deploy via git push o CLI
+- **Vercel**: `vercel.json`, deploy via git push or CLI
 - **Netlify**: `netlify.toml`, `_redirects`
-- **Cloudflare Pages**: integration con Cloudflare DNS/Workers
-- **GitHub Pages**: `gh-pages` branch o GitHub Actions
+- **Cloudflare Pages**: integration with Cloudflare DNS/Workers
+- **GitHub Pages**: `gh-pages` branch or GitHub Actions
 - **AWS S3 + CloudFront**: classic AWS static hosting
 - **Surge.sh**: CLI deploy
 
 ### CDN-first
-- Tutti gli asset via CDN
-- Edge caching aggressive
+- All assets via CDN
+- Aggressive edge caching
 - Invalidation strategy (build → invalidate cache)
 
 ---
@@ -173,10 +173,10 @@ astro.config.mjs
 ## Common antipatterns
 
 - **Unminified JS/CSS** in production
-- **Render-blocking resources** non lazy-loaded
-- **No favicons / manifest** → bad UX su mobile
+- **Render-blocking resources** not lazy-loaded
+- **No favicons / manifest** → bad UX on mobile
 - **No 404.html** → host shows default
-- **CSS in document `<style>`** quando dovrebbe essere external
-- **inline JS large** invece di external + cache
-- **Mancanza meta viewport** → mobile rotta
-- **HTTP-only assets** quando il sito è HTTPS (mixed content)
+- **CSS in document `<style>`** when it should be external
+- **Large inline JS** instead of external + cache
+- **Missing viewport meta tag** → broken on mobile
+- **HTTP-only assets** when the site is HTTPS (mixed content)

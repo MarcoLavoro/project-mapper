@@ -57,10 +57,10 @@ A map that is read every time has to stay short. Each file has a limit, in chara
 | each topic | 6,000 |
 | `CHANGELOG.md` | 20,000 |
 
-An optional check warns Claude when a file goes over. On a test project ("PMAP bloated, over the limit"):
+An optional check warns Claude when a file goes over. On a test project:
 
 ```text
-PMAP GONFIO: oltre soglia: map/2-entry-points.md(8325c>6000)
+PMAP BLOATED: over the limit: map/2-entry-points.md(8325c>6000)
 ```
 
 Claude then asks whether to tidy up now or later. The check never blocks your work.
@@ -79,7 +79,7 @@ Then open a new Claude Code session. To have it in one project only, use `.claud
 To update it: `git -C "$HOME/.claude/skills/project-mapper" pull`. The folder must keep the name `project-mapper`.
 
 > [!NOTE]
-> The skill's own texts are in Italian. The `/project-mapper` command works whatever language you write in; the English phrases below have not been tested.
+> The skill's instructions are in English; Claude answers in the language you write in. The phrases below have not been tested in a real session.
 
 ## How to use it
 
@@ -101,8 +101,8 @@ Once `project-mapper-setup` has created the map:
 
 - The skill has no dependencies. The size check needs Windows PowerShell 5.1 or bash.
 - The bash script was tested with Git Bash on Windows, not yet on real macOS or Linux.
-- The map templates are in Italian.
-- The map describes what is there: it doesn't propose code changes. What it can't find is marked as "Non rilevato" (not detected).
+- Maps written in Italian by earlier versions keep working: they are not translated.
+- The map describes what is there: it doesn't propose code changes. What it can't find is marked as "Not found".
 
 ## The other skills
 
